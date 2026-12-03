@@ -262,7 +262,7 @@ export function NuageRendement({ copros, idMisEnAvant }: { copros: LigneCopro[];
             </g>
           ))}
           {dx.graduations.map((t) => (
-            <text key={`x${t}`} x={x(t)} y={hauteur - m.b + 17} textAnchor="middle" fontSize={11} fill={COULEURS.texte3}>
+            <text key={`x${t}`} x={x(t)} y={hauteur - m.b + 17} textAnchor={x(t) > largeur - 26 ? 'end' : 'middle'} fontSize={11} fill={COULEURS.texte3}>
               {euroAxe(t)}
             </text>
           ))}

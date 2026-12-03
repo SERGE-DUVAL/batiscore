@@ -96,7 +96,8 @@ export function Pointilles({ pieces, connecteurs }: { pieces: Piece[]; connecteu
     m.cle = decalages
     let n = 0
     if (e > 0.002) {
-      for (const c of connecteurs) {
+      for (let i = 0; i < connecteurs.length; i++) {
+        const c = connecteurs[i]
         const da = decalages.get(c.a)
         const db = decalages.get(c.b)
         if (!da || !db) continue

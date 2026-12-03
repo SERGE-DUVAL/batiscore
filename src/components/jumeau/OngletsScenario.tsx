@@ -8,6 +8,11 @@ import type { Risques, Scenario } from '../../types'
 import { couleurRisque, cx } from '../../ui'
 import { CLE_RISQUE } from './calculs'
 
+/** « Sécheresse / fissures » → « Sécheresse » : tient dans un onglet étroit (le nom complet reste en info-bulle). */
+function nomCourt(nom: string): string {
+  return nom.length > 14 ? nom.split(' / ')[0] : nom
+}
+
 export default function OngletsScenario({
   scenario,
   onChange,
@@ -41,6 +46,7 @@ export default function OngletsScenario({
                   ? 'bg-white shadow-carte ring-2'
                   : 'bg-white/70 ring-1 ring-slate-200 hover:bg-white hover:ring-slate-300',
             )}
+            title={`${s.nom} : risque ${v}/100 (${niveauRisque(v)})`}
             style={!sombre && actif ? { boxShadow: `0 0 0 2px ${s.couleur}, 0 4px 16px rgba(46, 43, 40,.08)`, background: `${s.couleur}12` } : undefined}
           >
             <span
@@ -52,12 +58,16 @@ export default function OngletsScenario({
             >
               {s.emoji}
             </span>
-            <span className="min-w-0">
-              <span className={cx('block truncate text-sm font-semibold leading-tight', sombre ? 'text-white' : 'text-slate-900')}>{s.nom}</span>
-              <span className={cx('mt-1 flex items-center gap-1 whitespace-nowrap text-xs tabular-nums', sombre ? 'text-white/70' : 'text-slate-600')}>
-                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: couleurRisque(v) }} aria-hidden />
-                <span className="sr-only">Risque </span>
-                {v}/100 · {niveauRisque(v)}
+            <span className="min-w-0 flex-1">
+              <span className={cx('block truncate text-sm font-semibold leading-tight', sombre ? 'text-white' : 'text-slate-900')}>{nomCourt(s.nom)}</span>
+              <span className="mt-1.5 flex items-center gap-1.5">
+                <span className={cx('relative h-1.5 min-w-0 flex-1 overflow-hidden rounded-full', sombre ? 'bg-white/15' : 'bg-slate-200')} aria-hidden>
+                  <span className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-200" style={{ width: `${Math.max(4, v)}%`, background: couleurRisque(v) }} />
+                </span>
+                <span className={cx('shrink-0 text-xs font-bold tabular-nums', sombre ? 'text-white/85' : 'text-slate-700')}>{v}</span>
+              </span>
+              <span className="sr-only">
+                Risque {v} sur 100, {niveauRisque(v)}
               </span>
             </span>
           </button>

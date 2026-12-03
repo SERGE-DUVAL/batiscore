@@ -14,13 +14,15 @@ import { Vector3 } from 'three'
 import { SCENARIOS } from '../data'
 import type { BatimentBdnb, OrigineBloc } from '../donnees/types'
 import { risques } from '../engine'
-import type { Immeuble, Provenance } from '../types'
-import { BadgeProvenance, cx } from '../ui'
+import type { Annee, Immeuble, Provenance } from '../types'
+import { BadgeProvenance, cx, DEFINITIONS, InfoBulle } from '../ui'
 import {
+  anneeProche,
   cotesImmeuble,
   couchesImmeuble,
   PLAN,
   zonesTurbulence,
+  zonesTurbulenceAnnee,
   type IdCouche,
   type PropsVueEclatee,
   type ZoneTurbulence,
@@ -60,6 +62,8 @@ function Fond() {
 
 interface PropsScene extends PropsVueEclatee {
   zones: ZoneTurbulence[]
+  /** Année civile continue (barre des années), si la page la fournit : remplace `annee` (contrat). */
+  anneeCivile: number | undefined
 }
 
 function Scene(props: PropsScene) {
@@ -72,11 +76,11 @@ function Scene(props: PropsScene) {
     travaux,
     lotSelectionne,
     afficherValeurs,
-    batimentReel,
     isometrique,
     rotationAuto,
     coucheIsolee,
     zones,
+    anneeCivile,
   } = props
   const etat = useEtatScene()
   const gl = useThree((s) => s.gl)
@@ -94,7 +98,12 @@ function Scene(props: PropsScene) {
   const rappels = useRef(props)
   rappels.current = props
 
-  const secheresse = useMemo(() => ({ avant: risques(b, annee).secheresse, apres: risques(b, annee, travaux).secheresse }), [b, annee, travaux])
+  // Fissures du sol et des angles : horizon le plus proche (la géométrie n'est pas reconstruite à chaque année)
+  const anneeEffets: Annee = anneeCivile !== undefined ? anneeProche(anneeCivile) : annee
+  const secheresse = useMemo(
+    () => ({ avant: risques(b, anneeEffets).secheresse, apres: risques(b, anneeEffets, travaux).secheresse }),
+    [b, anneeEffets, travaux],
+  )
   const pieces = useMemo<Piece[]>(
     () =>
       construirePieces({
@@ -194,7 +203,16 @@ function Scene(props: PropsScene) {
               <Tache key={z.zone.id} zone={z.zone} placement={z.placement} compact={compact} onOuvrir={onOuvrir} />
             ))}
             {afficherValeurs && p.couche.startsWith('niveau-') && p.niveau !== null && (
-              <ValeursNiveau b={b} lots={lots} niveau={p.niveau} scenario={scenario} annee={annee} travaux={travauxAffiches} compact={compact} />
+              <ValeursNiveau
+                b={b}
+                lots={lots}
+                niveau={p.niveau}
+                scenario={scenario}
+                annee={annee}
+                anneeCivile={anneeCivile}
+                travaux={travauxAffiches}
+                compact={compact}
+              />
             )}
             {p.cle === 'sol' && <EtiquetteArgile b={b} provenance={b.provenance?.argile} compact={compact} />}
             {p.cle === 'isolant' && b.toit.isolation < 50 && (
@@ -224,13 +242,22 @@ function provenanceBdnb(reel: BatimentBdnb): Provenance {
 function Cartouche({ b, reel }: { b: Immeuble; reel?: BatimentBdnb | null }) {
   const c = cotesImmeuble(b, reel)
   if (!reel || !c.reel || (!c.reel.hauteur && !c.reel.emprise)) return null
+  // « Bâtiment réel (BDNB) » + explication, puis les dimensions
+  const [tete, ...reste] = c.reel.texte.split(' : ')
   return (
     <div className="absolute bottom-[3.1rem] right-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-lg bg-[#0E1B2D]/60 px-2 py-1 text-[10px] leading-snug text-white/85 ring-1 ring-white/10 backdrop-blur-sm sm:bottom-3 sm:right-3 sm:max-w-[340px] sm:flex-col sm:items-start sm:text-[11px]">
-      <p className="font-medium">{c.reel.texte}</p>
+      <p className="font-medium">
+        {tete}
+        <InfoBulle texte={DEFINITIONS.bdnb} sombre className="mx-0.5 [&_svg]:h-3.5 [&_svg]:w-3.5" />
+        {reste.length > 0 && ` : ${reste.join(' : ')}`}
+      </p>
       <BadgeProvenance p={provenanceBdnb(reel)} compact className="!px-1.5 !py-0 !text-[9.5px]" />
     </div>
   )
 }
+
+const TEXTE_TURBULENCE =
+  'Zone de turbulence : l’endroit où l’immeuble va céder dans ce scénario. Plus la tache est grande et rose, plus le risque est fort ; elle pâlit quand les travaux corrigent le problème. Cliquez sur sa pastille pour voir le coût et la solution.'
 
 function TraitLegende({ couleur, pointille = false }: { couleur: string; pointille?: boolean }) {
   return (
@@ -268,13 +295,16 @@ function Legende({ isolantAbsent, apresTravaux }: { isolantAbsent: boolean; apre
           aria-hidden
         />
         Zone de turbulence
+        <InfoBulle texte={TEXTE_TURBULENCE} sombre className="pointer-events-auto [&_svg]:h-3.5 [&_svg]:w-3.5" />
       </span>
     </div>
   )
 }
 
 export default function VueEclatee(props: PropsVueEclatee) {
-  const { immeuble: b, lots, scenario, annee, travaux, apresTravaux, mesuresFissures, className, coucheIsolee, eclatement } = props
+  const { immeuble: b, lots, scenario, annee, anneeContinue, travaux, apresTravaux, mesuresFissures, className, coucheIsolee, eclatement } = props
+  // Année civile continue (barre des années « comme un volume ») : les taches grossissent au fil des années
+  const anneeCivile = anneeContinue !== undefined && Number.isFinite(anneeContinue) ? anneeContinue : undefined
   // État animé partagé (une instance par vue) : l'immeuble s'ouvre à l'arrivée
   const [etat] = useState(() => creerEtatScene(apresTravaux))
   const cibleEclatement = Number.isFinite(eclatement) ? Math.max(0, Math.min(1, eclatement)) : 0
@@ -285,8 +315,11 @@ export default function VueEclatee(props: PropsVueEclatee) {
   }, [etat, coucheIsolee])
 
   const zones = useMemo(
-    () => zonesTurbulence(b, lots, scenario, annee, travaux, apresTravaux, mesuresFissures ?? []),
-    [b, lots, scenario, annee, travaux, apresTravaux, mesuresFissures],
+    () =>
+      anneeCivile !== undefined
+        ? zonesTurbulenceAnnee(b, lots, scenario, anneeCivile, travaux, apresTravaux, mesuresFissures ?? [])
+        : zonesTurbulence(b, lots, scenario, annee, travaux, apresTravaux, mesuresFissures ?? []),
+    [b, lots, scenario, annee, anneeCivile, travaux, apresTravaux, mesuresFissures],
   )
 
   // Un clic dans le vide (sans glisser) libère la couche isolée
@@ -301,7 +334,8 @@ export default function VueEclatee(props: PropsVueEclatee) {
 
   const nomScenario = SCENARIOS.find((s) => s.id === scenario)?.nom ?? scenario
   const actives = zones.filter((z) => intensiteAffichee(z) >= 0.3).length
-  const description = `Vue éclatée de l’immeuble en style plan technique, ${nomScenario.toLowerCase()} ${annee}${
+  const anneeTexte = anneeCivile !== undefined ? Math.round(anneeCivile) : annee
+  const description = `Vue éclatée de l’immeuble en style plan technique, ${nomScenario.toLowerCase()} ${anneeTexte}${
     apresTravaux ? ', après travaux' : ''
   } : ${actives} zone${actives > 1 ? 's' : ''} de turbulence. Cliquez sur une couche pour l’isoler, sur une pastille pour ouvrir sa fiche.`
 
@@ -325,7 +359,7 @@ export default function VueEclatee(props: PropsVueEclatee) {
         onPointerMissed={surClicVide}
       >
         <ContexteScene.Provider value={etat}>
-          <Scene {...props} zones={zones} />
+          <Scene {...props} zones={zones} anneeCivile={anneeCivile} />
         </ContexteScene.Provider>
       </Canvas>
       <Legende isolantAbsent={b.toit.isolation < 50 && !(apresTravaux && travaux.includes('c1'))} apresTravaux={apresTravaux} />

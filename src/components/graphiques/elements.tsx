@@ -121,6 +121,7 @@ export function VueTableau({
   colonnes,
   lignes,
   alignDroite = [],
+  libelle = 'Voir les données en tableau',
   className,
 }: {
   titre: string
@@ -128,13 +129,15 @@ export function VueTableau({
   lignes: ReactNode[][]
   /** Index des colonnes numériques (alignées à droite). */
   alignDroite?: number[]
+  /** Texte du bouton qui déplie le tableau. */
+  libelle?: string
   className?: string
 }) {
   return (
     <details className={cx('group mt-3 rounded-xl ring-1 ring-inset ring-slate-200', className)}>
       <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 [&::-webkit-details-marker]:hidden">
         <Table2 size={14} className="text-slate-400" aria-hidden />
-        Voir les données en tableau
+        {libelle}
         <ChevronDown size={14} className="ml-auto text-slate-400 transition group-open:rotate-180" aria-hidden />
       </summary>
       <div className="max-h-80 overflow-auto border-t border-slate-200">
@@ -241,24 +244,26 @@ export function PiedAnalyse({
 }) {
   return (
     <div className={cx('mt-3 space-y-1.5 text-xs leading-relaxed text-slate-600', className)}>
-      <p className="flex gap-2">
+      <div className="flex gap-2">
         <Database size={14} className="mt-px shrink-0 text-slate-400" aria-hidden />
-        <span>
-          <strong className="font-semibold text-slate-700">Source :</strong> {source}
-          {provenance && <BadgeProvenance p={provenance} className="ml-1.5 align-middle" />}
-        </span>
-      </p>
+        <div className="min-w-0">
+          <p>
+            <strong className="font-semibold text-slate-700">Source :</strong> {source}
+          </p>
+          {provenance && <BadgeProvenance p={provenance} className="mt-1" />}
+        </div>
+      </div>
       {date !== undefined && (
         <p className="flex gap-2">
           <CalendarDays size={14} className="mt-px shrink-0 text-slate-400" aria-hidden />
-          <span>
+          <span className="min-w-0">
             <strong className="font-semibold text-slate-700">Extraction :</strong> {dateTexte(date)}
           </span>
         </p>
       )}
       <p className="flex gap-2">
         <AlertTriangle size={14} className="mt-px shrink-0 text-amber-500" aria-hidden />
-        <span>
+        <span className="min-w-0">
           <strong className="font-semibold text-slate-700">Limites :</strong> {limites}
         </span>
       </p>

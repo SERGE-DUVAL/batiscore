@@ -14,6 +14,7 @@
  */
 import { ArrowRight, Camera, Check, ChevronDown, Eye, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import FicheFailleModale from '../components/FicheFailleModale'
 import BarreAnnees, { type RepereAnnee } from '../components/jumeau/BarreAnnees'
 import BarreCommandes from '../components/jumeau/BarreCommandes'
@@ -109,6 +110,8 @@ export default function JumeauInteractif() {
   const [capture, setCapture] = useState<'aucune' | 'ok' | 'erreur'>('aucune')
   const canvases = useRef<Partial<Record<TypeScene, HTMLCanvasElement>>>({})
   const refScene = useRef<HTMLDivElement>(null)
+  const refColonne = useRef<HTMLDivElement>(null)
+  const refPhrase = useRef<HTMLDivElement>(null)
   const vueCourante = useRef(vue)
   useEffect(() => {
     vueCourante.current = vue
@@ -173,25 +176,46 @@ export default function JumeauInteractif() {
   // Navigation entre les vues
   // ---------------------------------------------------------------------------
 
-  /** Garde la 3D à l'écran quand on change de vue depuis un bouton éloigné (mobile surtout). */
-  const assurerVisible = useCallback(() => {
-    const el = refScene.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    const entete = 64
-    const visible = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, entete)
-    if (visible >= r.height * 0.7) return
-    const hautVoulu = Math.max(entete + 8, (window.innerHeight - r.height) / 2)
-    window.scrollTo({ top: Math.max(0, window.scrollY + r.top - hautVoulu), behavior: 'smooth' })
+  /**
+   * Garde la 3D entière à l'écran quand on change de vue : si possible avec le sélecteur et la phrase clé
+   * juste sous l'en-tête collant de l'application, sinon la 3D seule. `decalage` : déplacement à venir de la 3D
+   * (la phrase clé se déplie ou se replie), pour viser tout de suite la position finale.
+   */
+  const assurerVisible = useCallback((decalage: number) => {
+    const scene = refScene.current
+    const colonne = refColonne.current
+    if (!scene || !colonne) return
+    const entete = 64 // en-tête collant (56 px) + marge
+    const bas = window.innerHeight - 8
+    const r = scene.getBoundingClientRect()
+    const top = r.top + decalage
+    const bottom = r.bottom + decalage
+    if (top >= entete && bottom <= bas) return
+    const haut = colonne.getBoundingClientRect().top
+    let delta: number
+    if (bottom - haut <= bas - entete) delta = haut - entete
+    else if (r.height <= bas - entete) delta = bottom - bas
+    else delta = top - entete
+    if (Math.abs(delta) < 4) return
+    window.scrollTo({ top: Math.max(0, window.scrollY + delta), behavior: 'smooth' })
   }, [])
 
   const choisirVue = useCallback(
     (v: Vue) => {
+      const avant = vueCourante.current
+      if (avant === v) return
+      // Mis à jour tout de suite : un même clic peut arriver deux fois (clic R3F sur l'immeuble + clic sur le canvas).
+      vueCourante.current = v
       setVue(v)
       if (v !== 'points-faibles') setVueRealiste(v)
       if (v === 'immeuble') arreterLecture()
       setFiche(null)
-      window.requestAnimationFrame(assurerVisible)
+      window.requestAnimationFrame(() => {
+        // La phrase clé (masquée à l'arrivée) se déplie ou se replie : la 3D va descendre ou remonter d'autant.
+        const phrase = (refPhrase.current?.offsetHeight ?? 0) + 12
+        const decalage = avant === 'immeuble' && v !== 'immeuble' ? phrase : avant !== 'immeuble' && v === 'immeuble' ? -phrase : 0
+        assurerVisible(decalage)
+      })
     },
     [arreterLecture, assurerVisible],
   )
@@ -361,10 +385,19 @@ export default function JumeauInteractif() {
       onArgumentaire={() => voirArgumentaire(lot.id)}
     />
   )
-  const autreLogement = lot && (
-    <div className="px-1">
-      <ChoixLogement lots={lots} valeur={lot.id} onChange={(id) => selectionnerLot(id)} raccourcis={[]} id="choix-autre-logement-jumeau" />
+  /** Fiche du logement choisi et, juste dessous, de quoi passer à un autre ; sinon le choix d'un logement. */
+  const blocLot = lot ? (
+    <div className="space-y-2">
+      {panneauLot}
+      <div className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 shadow-carte ring-1 ring-slate-200/80">
+        <span className="shrink-0 text-xs font-semibold text-slate-500">Autre logement</span>
+        <div className="min-w-0 flex-1">
+          <ChoixLogement lots={lots} valeur={lot.id} onChange={(id) => selectionnerLot(id)} raccourcis={[]} id="choix-autre-logement-jumeau" />
+        </div>
+      </div>
     </div>
+  ) : (
+    choixLogement
   )
 
   return (
@@ -374,9 +407,8 @@ export default function JumeauInteractif() {
         Vue {definitionVue.libelle} : {definitionVue.aide}.
       </p>
 
-      <header className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-teal-700">Jumeau numérique 3D · {definitionVue.libelle}</p>
           <h1 className="font-display text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">{titre}</h1>
           <p className="mt-1 max-w-3xl text-[15px] text-slate-600">{SOUS_TITRES[vue]}</p>
         </div>
@@ -392,7 +424,7 @@ export default function JumeauInteractif() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:gap-5">
         {/* Colonne principale : vues, phrase clé, 3D, barre des années, commandes */}
-        <div className="min-w-0 space-y-3">
+        <div ref={refColonne} className="min-w-0 space-y-3">
           <SelecteurVue
             vue={vue}
             onChange={choisirVue}
@@ -401,18 +433,31 @@ export default function JumeauInteractif() {
               etat: { n: constats.length, ton: 'ambre', titre: `${constats.length} signe${constats.length > 1 ? 's' : ''} d’usure visible${constats.length > 1 ? 's' : ''} en ${an}` },
             }}
           />
-          <PhraseCle
-            vue={vue}
-            b={b}
-            lots={lots}
-            travaux={travaux}
-            scenario={scenario}
-            annee={annee}
-            apres={apres}
-            affinage={affinage}
-            cons={cons}
-            constats={constats}
-          />
+          {/* Phrase clé : masquée à l'arrivée (l'invitation suffit, l'immeuble garde toute la place), dépliée ensuite. */}
+          <div
+            className={cx(
+              'grid transition-[grid-template-rows,margin-top,opacity] duration-500 ease-out',
+              vue === 'immeuble' ? '!mt-0 grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
+            )}
+            inert={vue === 'immeuble'}
+          >
+            <div className="pointer-events-none -mx-3 -mb-4 -mt-3 min-h-0 overflow-hidden px-3 pb-4 pt-3 [&>*]:pointer-events-auto">
+              <div ref={refPhrase}>
+                <PhraseCle
+                  vue={vue}
+                  b={b}
+                  lots={lots}
+                  travaux={travaux}
+                  scenario={scenario}
+                  annee={annee}
+                  apres={apres}
+                  affinage={affinage}
+                  cons={cons}
+                  constats={constats}
+                />
+              </div>
+            </div>
+          </div>
 
           <div ref={refScene}>
             <Scenes
@@ -464,12 +509,15 @@ export default function JumeauInteractif() {
                 </div>
               )}
               {vue === 'climat' && (
-                <div className="absolute bottom-2 left-2 z-20 sm:bottom-3 sm:left-3">
+                <div className="absolute bottom-3 left-3 z-20 hidden sm:block">
                   <LegendeCouleurs scenario={scenario} />
                 </div>
               )}
             </Scenes>
           </div>
+
+          {/* Sur mobile, la légende passe sous la 3D pour ne pas cacher les pastilles « ! ». */}
+          {vue === 'climat' && <LegendeCouleurs scenario={scenario} pleineLargeur className="sm:hidden" />}
 
           {vue !== 'immeuble' && (
             <BarreAnnees
@@ -535,43 +583,45 @@ export default function JumeauInteractif() {
                 isolantAbsent={b.toit.isolation < 50 && !(apres && travaux.includes('c1'))}
                 apres={apres}
               />
-              {panneauLot || choixLogement}
-              {autreLogement}
+              {blocLot}
             </>
           )}
 
           {vueAvecLogement && (
             <>
-              {panneauLot}
+              {lot && blocLot}
               {vue === 'etat' ? (
                 <PanneauEtat annee={annee} constats={constats} usure={usure} apres={apres} travaux={travaux} onPointsFaibles={() => choisirVue('points-faibles')} />
               ) : (
                 <PanneauClimat annee={annee} scenario={scenario} onScenario={setScenario} scores={scores} failles={failles} onOuvrir={surFiche} />
               )}
-              {lot ? autreLogement : choixLogement}
+              {!lot && choixLogement}
             </>
           )}
         </aside>
       </div>
 
-      <FicheFailleModale fiche={fiche} onFermer={() => setFiche(null)} sombre={technique} />
+      {/* Rendus dans <body> : <main> garde un transform (animation d'apparition) qui piégerait les éléments fixes. */}
+      {createPortal(<FicheFailleModale fiche={fiche} onFermer={() => setFiche(null)} sombre={technique} />, document.body)}
 
-      {capture !== 'aucune' && (
-        <div className="fixed inset-x-3 bottom-4 z-[70] mx-auto max-w-md animate-apparition" role="status">
-          <div className={cx('flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-white shadow-flottant', capture === 'ok' ? 'bg-slate-900' : 'bg-red-700')}>
-            {capture === 'ok' ? <Check size={18} className="shrink-0 text-teal-300" aria-hidden /> : <X size={18} className="shrink-0" aria-hidden />}
-            <span className="min-w-0 flex-1">{capture === 'ok' ? 'Vue ajoutée au Kit AG.' : 'La vue 3D n’est pas encore prête : réessayez dans un instant.'}</span>
-            {capture === 'ok' && (
-              <a href={lien('kit-ag')} className="shrink-0 font-semibold text-teal-300 hover:underline">
-                Voir le Kit AG
-              </a>
-            )}
-            <button type="button" onClick={() => setCapture('aucune')} aria-label="Fermer" className="shrink-0 rounded-full p-1 text-white/70 hover:bg-white/10 hover:text-white">
-              <X size={16} />
-            </button>
-          </div>
-        </div>
-      )}
+      {capture !== 'aucune' &&
+        createPortal(
+          <div className="fixed inset-x-3 bottom-4 z-[70] mx-auto max-w-md animate-apparition" role="status">
+            <div className={cx('flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-white shadow-flottant', capture === 'ok' ? 'bg-slate-900' : 'bg-red-700')}>
+              {capture === 'ok' ? <Check size={18} className="shrink-0 text-teal-300" aria-hidden /> : <X size={18} className="shrink-0" aria-hidden />}
+              <span className="min-w-0 flex-1">{capture === 'ok' ? 'Vue ajoutée au Kit AG.' : 'La vue 3D n’est pas encore prête : réessayez dans un instant.'}</span>
+              {capture === 'ok' && (
+                <a href={lien('kit-ag')} className="shrink-0 font-semibold text-teal-300 hover:underline">
+                  Voir le Kit AG
+                </a>
+              )}
+              <button type="button" onClick={() => setCapture('aucune')} aria-label="Fermer" className="shrink-0 rounded-full p-1 text-white/70 hover:bg-white/10 hover:text-white">
+                <X size={16} />
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

@@ -7,8 +7,8 @@ import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import type { Group, Vector3 } from 'three'
 import type { Annee, Immeuble, Lot, Provenance, Scenario, SolutionId } from '../../types'
-import { BadgeProvenance } from '../../ui'
-import { HAUTEUR_NIVEAU, LARGEUR_LOT, valeurLot, type DefinitionCouche, type IdCouche } from '../contrat'
+import { BadgeProvenance, DEFINITIONS, InfoBulle } from '../../ui'
+import { HAUTEUR_NIVEAU, valeurLot, valeurLotAnnee, type DefinitionCouche, type IdCouche } from '../contrat'
 import { maintenant, useEtatScene, useHtmlPret, valeurAnimation } from './etat'
 import { DIM, type Piece } from './geometrie'
 import { LigneAppel } from './LigneAppel'
@@ -39,8 +39,8 @@ export function EtiquetteCouche({
       g.position.copy(point.current)
     } else if (piece) {
       const e = valeurAnimation(etat.eclatement, maintenant())
-      const [x0, , , , y1, z1] = piece.boite
-      g.position.set(x0 + piece.decalage[0] * e, y1 + piece.decalage[1] * e, z1 + piece.decalage[2] * e)
+      const bx = piece.boite
+      g.position.set(bx[0] + piece.decalage[0] * e, bx[4] + piece.decalage[1] * e, bx[5] + piece.decalage[2] * e)
     }
   })
   if (!couche || !htmlPret) return null
@@ -75,6 +75,7 @@ export function ValeursNiveau({
   niveau,
   scenario,
   annee,
+  anneeCivile,
   travaux,
   compact,
 }: {
@@ -83,6 +84,8 @@ export function ValeursNiveau({
   niveau: number
   scenario: Scenario
   annee: Annee
+  /** Année civile continue (barre des années) : valeurs interpolées entre les horizons du moteur. */
+  anneeCivile?: number
   travaux: SolutionId[] | undefined
   compact: boolean
 }) {
@@ -90,7 +93,7 @@ export function ValeursNiveau({
   if (duNiveau.length === 0) return null
   const temperature = scenario === 'canicule' || scenario === 'froid'
   const valeurs = duNiveau.map((lot) => {
-    const v = valeurLot(b, lot, scenario, annee, travaux)
+    const v = anneeCivile !== undefined ? valeurLotAnnee(b, lot, scenario, anneeCivile, travaux) : valeurLot(b, lot, scenario, annee, travaux)
     const texte = temperature ? `${v.valeur.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}°` : String(Math.round(v.valeur))
     return { id: lot.id, texte, couleur: v.couleur, libelle: v.etiquette }
   })
@@ -102,9 +105,10 @@ export function ValeursNiveau({
         {() => (
           <span
             title={valeurs.map((v) => v.libelle).join(' · ')}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0E1B2D]/80 px-2 py-px font-semibold tabular-nums text-white ring-1 ring-white/15 ${
+            className={`flex cursor-help items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0E1B2D]/80 px-2 py-px font-semibold tabular-nums text-white ring-1 ring-white/15 ${
               compact ? 'text-[9.5px]' : 'text-[10.5px]'
             }`}
+            style={{ pointerEvents: 'auto' }}
           >
             <span className="text-white/60">{nom}</span>
             {valeurs.map((v) => (
@@ -129,8 +133,11 @@ export function EtiquetteArgile({ b, provenance, compact }: { b: Immeuble; prove
       <LigneAppel visible compact={compact} couche="sol" pastille={false} cleMesure={`argile|${b.argile}|${compact}|${provenance?.type ?? ''}`}>
         {(cote) => (
           <div className={`flex flex-col gap-0.5 ${cote === 1 ? 'items-start' : 'items-end'}`} style={{ pointerEvents: 'auto' }}>
-            <span className={`whitespace-nowrap rounded-md bg-[#0E1B2D]/70 px-1.5 py-0.5 font-semibold text-[#e8fbf6] ${compact ? 'text-[10px]' : 'text-[11.5px]'}`}>
+            <span
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-[#0E1B2D]/70 px-1.5 py-0.5 font-semibold text-[#e8fbf6] ${compact ? 'text-[10px]' : 'text-[11.5px]'}`}
+            >
               Argile · aléa {b.argile}
+              <InfoBulle texte={DEFINITIONS.rga} sombre className="[&_svg]:h-3.5 [&_svg]:w-3.5" />
             </span>
             <BadgeProvenance p={provenance} compact className="!px-1.5 !py-0 !text-[9.5px]" />
           </div>

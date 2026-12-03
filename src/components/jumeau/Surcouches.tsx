@@ -95,8 +95,8 @@ export function AvantApres({
   )
 }
 
-/** Légende des couleurs des logements (vue Climat). */
-export function LegendeCouleurs({ scenario, className }: { scenario: Scenario; className?: string }) {
+/** Légende des couleurs des logements (vue Climat) : posée sur la 3D, ou en carte pleine largeur sous la 3D (mobile). */
+export function LegendeCouleurs({ scenario, className, pleineLargeur = false }: { scenario: Scenario; className?: string; pleineLargeur?: boolean }) {
   const leg = LEGENDES[scenario]
   const arrets = leg.arrets.map(([v, c]) => `${c} ${(((v - leg.min) / (leg.max - leg.min)) * 100).toFixed(1)}%`).join(', ')
   return (
@@ -104,7 +104,8 @@ export function LegendeCouleurs({ scenario, className }: { scenario: Scenario; c
       role="img"
       aria-label={`Légende des couleurs : ${leg.titre}, de ${leg.libelleMin} à ${leg.libelleMax}`}
       className={cx(
-        'pointer-events-none w-[min(15rem,calc(100vw-6rem))] rounded-2xl bg-white/90 px-3 py-2 shadow-lg ring-1 ring-black/5 backdrop-blur',
+        'pointer-events-none rounded-2xl px-3 py-2',
+        pleineLargeur ? 'w-full bg-white shadow-carte ring-1 ring-slate-200/80' : 'w-[min(15rem,calc(100vw-6rem))] bg-white/90 shadow-lg ring-1 ring-black/5 backdrop-blur',
         className,
       )}
     >

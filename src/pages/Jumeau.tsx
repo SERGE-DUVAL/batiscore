@@ -8,6 +8,7 @@
  */
 import { ArrowRight, Box, Camera, Check, ChevronRight, Layers, MessageSquareQuote, ScanLine, Snowflake, Thermometer, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import FicheFailleModale from '../components/FicheFailleModale'
 import { SCENARIOS } from '../data'
 import { consequences, coutSolution, ficheLot, niveauRisque, risques, tempCanicule, tempRessentieFroid } from '../engine'
@@ -36,18 +37,6 @@ import {
   PastilleLettre,
   Segmented,
 } from '../ui'
-
-// TEMP-A1 (banc d'essai des rendus, à retirer)
-function banc(): { rendu?: 'normal' | 'etat' | 'scenario'; anneeContinue?: number; onClicImmeuble?: () => void } {
-  const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '')
-  const r = q.get('rendu')
-  const a = q.get('an')
-  return {
-    rendu: r === 'normal' || r === 'etat' || r === 'scenario' ? r : undefined,
-    anneeContinue: a ? Number(a) : undefined,
-    onClicImmeuble: q.get('clic') ? () => console.log('[banc] clic immeuble') : undefined,
-  }
-}
 
 const ANNEES: Annee[] = [2025, 2030, 2050]
 const CLE_RISQUE: Record<Scenario, keyof Risques> = { canicule: 'chaleur', froid: 'froid', secheresse: 'secheresse', orage: 'orage' }
@@ -743,7 +732,6 @@ export default function Jumeau() {
     batimentReel: batiment,
     onCanvas: surCanvas,
     className: HAUTEUR_3D,
-    ...banc(), // TEMP-A1 (banc d'essai des rendus, à retirer)
   }
 
   return (
@@ -876,24 +864,27 @@ export default function Jumeau() {
         </div>
       </div>
 
-      <FicheFailleModale fiche={fiche} onFermer={() => setFiche(null)} sombre={style === 'plan'} />
+      {/* Rendus dans <body> : un ancêtre animé (transform) ferait sortir ces éléments « fixed » de l'écran. */}
+      {createPortal(<FicheFailleModale fiche={fiche} onFermer={() => setFiche(null)} sombre={style === 'plan'} />, document.body)}
 
-      {capture !== 'aucune' && (
-        <div className="fixed inset-x-3 bottom-4 z-[70] mx-auto max-w-md animate-apparition" role="status">
-          <div className={cx('flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-white shadow-flottant', capture === 'ok' ? 'bg-slate-900' : 'bg-red-700')}>
-            {capture === 'ok' ? <Check size={18} className="shrink-0 text-teal-300" aria-hidden /> : <X size={18} className="shrink-0" aria-hidden />}
-            <span className="min-w-0 flex-1">{capture === 'ok' ? 'Vue ajoutée au Kit AG.' : 'La vue 3D n’est pas encore prête : réessayez dans un instant.'}</span>
-            {capture === 'ok' && (
-              <a href={lien('kit-ag')} className="shrink-0 font-semibold text-teal-300 hover:underline">
-                Voir le Kit AG
-              </a>
-            )}
-            <button type="button" onClick={() => setCapture('aucune')} aria-label="Fermer" className="shrink-0 rounded-full p-1 text-white/70 hover:bg-white/10 hover:text-white">
-              <X size={16} />
-            </button>
-          </div>
-        </div>
-      )}
+      {capture !== 'aucune' &&
+        createPortal(
+          <div className="fixed inset-x-3 bottom-4 z-[70] mx-auto max-w-md animate-apparition" role="status">
+            <div className={cx('flex items-center gap-3 rounded-2xl px-4 py-3 text-sm text-white shadow-flottant', capture === 'ok' ? 'bg-slate-900' : 'bg-red-700')}>
+              {capture === 'ok' ? <Check size={18} className="shrink-0 text-teal-300" aria-hidden /> : <X size={18} className="shrink-0" aria-hidden />}
+              <span className="min-w-0 flex-1">{capture === 'ok' ? 'Vue ajoutée au Kit AG.' : 'La vue 3D n’est pas encore prête : réessayez dans un instant.'}</span>
+              {capture === 'ok' && (
+                <a href={lien('kit-ag')} className="shrink-0 font-semibold text-teal-300 hover:underline">
+                  Voir le Kit AG
+                </a>
+              )}
+              <button type="button" onClick={() => setCapture('aucune')} aria-label="Fermer" className="shrink-0 rounded-full p-1 text-white/70 hover:bg-white/10 hover:text-white">
+                <X size={16} />
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

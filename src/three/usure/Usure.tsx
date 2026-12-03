@@ -9,18 +9,20 @@
  * les plaques de peinture s'agrandissent… en ≈ 0,8 s, sans apparition brutale. À l'affichage, l'usure grandit depuis
  * zéro (l'immeuble vieillit sous les yeux) ; au masquage, elle s'efface en fondu.
  *
- * Coût : 5 appels de dessin au plus (façades sud+est, façades nord+ouest, toit, sol, colonne), aucune ombre portée,
- * textures générées une seule fois et partagées, aucune allocation dans la boucle d'animation.
+ * Coût : 5 appels de dessin au plus (façades sud+est, façades nord+ouest, toit, sol, colonne), 0 quand l'usure est
+ * masquée, aucune ombre portée, aucune allocation dans la boucle d'animation. Textures générées une seule fois
+ * (≤ 2048 px, plus légères sur mobile) pendant un temps mort du navigateur ; les réseaux de fissures du sol et du toit
+ * sont calculés dans le shader (cellules de Voronoï), sans texture.
  */
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { Immeuble, Lot } from '../../types'
 import { COLONNE_EAU, HAUTEUR_ACROTERE, LARGEUR_IMMEUBLE, PROFONDEUR, hauteurImmeuble, type EtatImmeuble, type IdUsure } from '../contrat'
 import { EP_BANDEAU, EP_ISOLANT, PORTE, baies } from '../realiste/Immeuble'
 import { sortieDouce, useProgression } from '../realiste/outils'
 import { materiauFacades, materiauRouille, materiauSol, materiauToit } from './materiaux'
-import { COTES, SOL, TOIT, atlasFacades, bruitUsure, textureSolUsure, textureToitUsure, type Fenetre } from './textures'
+import { COTES, SOL, TOIT, atlasFacades, bruitUsure, textureToitUsure, type Fenetre } from './textures'
 
 const DEMI_L = LARGEUR_IMMEUBLE / 2
 const DEMI_P = PROFONDEUR / 2
@@ -186,8 +188,11 @@ export interface PropsCouchesUsure {
   immeuble: Immeuble
   /** Lots de l'immeuble : positions des fenêtres (mêmes que la vue réaliste). */
   lots: Lot[]
-  /** Usure à montrer (etatImmeuble du contrat, à l'année de la barre et selon le mode Après travaux). */
-  etat: EtatImmeuble
+  /**
+   * Usure à montrer (etatImmeuble du contrat, à l'année de la barre et selon le mode Après travaux).
+   * `null` (autre rendu) : les derniers niveaux sont gardés pendant le fondu de sortie.
+   */
+  etat: EtatImmeuble | null
   /** Rendu « etat » actif : l'usure pousse depuis zéro à l'apparition et s'efface en fondu au masquage. */
   visible: boolean
   /** Isolant posé sur le toit (c1 réalisé, mode Après travaux) : le dessus du toit et l'acrotère montent de 38 cm. */
@@ -201,46 +206,103 @@ function petitEcran(): boolean {
   return Math.min(window.screen?.width ?? 1280, window.screen?.height ?? 800) < 700 || Math.min(window.innerWidth, window.innerHeight) < 560
 }
 
-function fenetresAtlas(lots: Lot[], face: 1 | -1): Fenetre[] {
-  return baies(lots)
-    .filter((b) => b.face === face)
-    .map((b) => ({ s: face === 1 ? b.x + DEMI_L : DEMI_L - b.x, y: b.y, etage: b.etage }))
+/** Lancer de rayon désactivé (couches purement visuelles). */
+const sansRayon: THREE.Mesh['raycast'] = () => undefined
+
+/** Uniformes d'un matériau de façades (appelé à chaque image : aucune allocation). */
+function majFacades(m: ReturnType<typeof materiauFacades>, n: Float32Array, vis: number, decal: number) {
+  m.u.uNiv.value.set(n[0], n[1], n[2], n[3])
+  m.u.uNiv2.value.set(n[4], vis, 0, 0)
+  m.u.uDecalToit.value = decal
 }
 
-export function CouchesUsure({ immeuble, lots, etat, visible, c1 = false, qualite }: PropsCouchesUsure) {
-  const H = hauteurImmeuble(immeuble)
-  const niveaux = immeuble.niveaux
-  const basse = qualite ? qualite === 'basse' : petitEcran()
+/** Fenêtres d'une façade (sud 1, nord −1) codées en texte : clé stable même si le tableau des lots change d'identité. */
+function cleFenetres(lots: Lot[], face: 1 | -1): string {
+  return baies(lots ?? [])
+    .filter((b) => b.face === face)
+    .map((b) => `${(face === 1 ? b.x + DEMI_L : DEMI_L - b.x).toFixed(3)},${b.y.toFixed(3)},${b.etage}`)
+    .join(';')
+}
 
-  // Fenêtres des façades sud et nord : la clé texte évite de tout recréer si le tableau des lots change d'identité.
-  const fenetres = useMemo(() => ({ sud: fenetresAtlas(lots ?? [], 1), nord: fenetresAtlas(lots ?? [], -1) }), [lots])
-  const cleFenetres = [...fenetres.sud, ...fenetres.nord].map((f) => `${f.s.toFixed(2)}:${f.y.toFixed(2)}`).join('|')
-  const fenetresRef = useRef(fenetres)
-  fenetresRef.current = fenetres
+function lireFenetres(cle: string): Fenetre[] {
+  if (!cle) return []
+  return cle.split(';').map((t) => {
+    const [s, y, etage] = t.split(',').map(Number)
+    return { s, y, etage }
+  })
+}
 
-  // Textures (en cache pour la session) et matériaux
-  const ressources = useMemo(() => {
-    const f = fenetresRef.current
-    const bruit = bruitUsure()
-    const se = atlasFacades({
-      groupe: 'se',
-      H,
-      niveaux,
-      fenetres: f.sud,
-      porte: { s: PORTE.x + DEMI_L, largeur: PORTE.largeur, hauteur: PORTE.hauteur },
-      ppm: basse ? 56 : 88,
-    })
-    const no = atlasFacades({ groupe: 'no', H, niveaux, fenetres: f.nord, porte: null, ppm: basse ? 32 : 48 })
-    const toit = textureToitUsure(basse ? 44 : 64)
-    const sol = textureSolUsure(basse ? 20 : 28)
-    return {
-      se: materiauFacades(se.texture, bruit, se.echelle, H),
-      no: materiauFacades(no.texture, bruit, no.echelle, H),
-      toit: materiauToit(toit, bruit, [TOIT.demiX, TOIT.demiZ]),
-      sol: materiauSol(sol, bruit, [SOL.demiX, SOL.demiZ], [DEMI_L, DEMI_P]),
-      rouille: materiauRouille(bruit, RAYON_ROUILLE),
+interface ParamsTextures {
+  H: number
+  niveaux: number
+  sud: string
+  nord: string
+  basse: boolean
+}
+
+/** Textures de l'usure (générées une fois puis gardées en cache pour la session). */
+function texturesUsure({ H, niveaux, sud, nord, basse }: ParamsTextures) {
+  const bruit = bruitUsure()
+  const se = atlasFacades({
+    groupe: 'se',
+    H,
+    niveaux,
+    fenetres: lireFenetres(sud),
+    porte: { s: PORTE.x + DEMI_L, largeur: PORTE.largeur, hauteur: PORTE.hauteur },
+    ppm: basse ? 56 : 88,
+  })
+  const no = atlasFacades({ groupe: 'no', H, niveaux, fenetres: lireFenetres(nord), porte: null, ppm: basse ? 32 : 48 })
+  const toit = textureToitUsure(basse ? 24 : 36)
+  return { bruit, se, no, toit }
+}
+
+/**
+ * Couches d'usure réalistes, à placer dans le groupe de l'immeuble (repère du contrat). Rien n'est créé tant que
+ * l'usure n'a jamais été montrée : les textures sont préparées pendant un temps mort du navigateur, puis les
+ * matériaux au premier affichage. Masquée : 0 appel de dessin.
+ */
+export function CouchesUsure(props: PropsCouchesUsure) {
+  const { immeuble, lots, visible, qualite } = props
+  const parametres: ParamsTextures = {
+    H: hauteurImmeuble(immeuble),
+    niveaux: immeuble.niveaux,
+    sud: cleFenetres(lots, 1),
+    nord: cleFenetres(lots, -1),
+    basse: qualite ? qualite === 'basse' : petitEcran(),
+  }
+  const [actif, setActif] = useState(visible)
+  if (visible && !actif) setActif(true)
+
+  // Préparation des textures pendant un temps mort, pour que le premier clic sur « Voir l'état » soit immédiat.
+  const { H, niveaux, sud, nord, basse } = parametres
+  useEffect(() => {
+    if (actif || typeof window === 'undefined') return
+    const preparer = () => texturesUsure({ H, niveaux, sud, nord, basse })
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(preparer, { timeout: 5000 })
+      return () => window.cancelIdleCallback(id)
     }
-  }, [H, niveaux, cleFenetres, basse])
+    const id = window.setTimeout(preparer, 2500)
+    return () => window.clearTimeout(id)
+  }, [actif, H, niveaux, sud, nord, basse])
+
+  return actif ? <Couches {...props} parametres={parametres} /> : null
+}
+
+function Couches({ etat, visible, c1 = false, parametres }: PropsCouchesUsure & { parametres: ParamsTextures }) {
+  const { H, niveaux, sud, nord, basse } = parametres
+
+  // Matériaux (les textures viennent du cache)
+  const ressources = useMemo(() => {
+    const t = texturesUsure({ H, niveaux, sud, nord, basse })
+    return {
+      se: materiauFacades(t.se.texture, t.bruit, t.se.echelle, H),
+      no: materiauFacades(t.no.texture, t.bruit, t.no.echelle, H),
+      toit: materiauToit(t.toit, t.bruit, [TOIT.demiX, TOIT.demiZ]),
+      sol: materiauSol(t.bruit, [DEMI_L, DEMI_P]),
+      rouille: materiauRouille(t.bruit, RAYON_ROUILLE),
+    }
+  }, [H, niveaux, sud, nord, basse])
 
   const geometries = useMemo(() => {
     const yBas = 0.3
@@ -264,11 +326,12 @@ export function CouchesUsure({ immeuble, lots, etat, visible, c1 = false, qualit
     [geometries],
   )
 
-  // Niveaux cibles (mis à jour au rendu), niveaux affichés (animés dans useFrame)
+  // Niveaux cibles (mis à jour au rendu ; gardés tels quels si etat est null), niveaux affichés (animés dans useFrame)
   const cibles = useRef(new Float32Array(ORDRE.length))
   useLayoutEffect(() => {
+    if (!etat) return
     ORDRE.forEach((id, i) => {
-      cibles.current[i] = niveauVisuel(id, etat?.[id] ?? 0)
+      cibles.current[i] = niveauVisuel(id, etat[id] ?? 0)
     })
   }, [etat])
   const anim = useRef({ niv: new Float32Array(ORDRE.length), vis: 0 })
@@ -276,14 +339,15 @@ export function CouchesUsure({ immeuble, lots, etat, visible, c1 = false, qualit
   const groupe = useRef<THREE.Group>(null)
   const toit = useRef<THREE.Mesh>(null)
   const yToit = H + EP_BANDEAU / 2 + 0.08 + ECART
+  const montre = visible && !!etat
 
   useFrame((_, dt) => {
     const a = anim.current
     const g = groupe.current
     const d = Math.min(dt, 0.1)
-    if (visible && a.vis < 0.02) a.niv.fill(0) // l'immeuble « vieillit » sous les yeux
-    a.vis += ((visible ? 1 : 0) - a.vis) * (1 - Math.exp(-d * 4.5))
-    if (!visible && a.vis < 0.004) a.vis = 0
+    if (montre && a.vis < 0.02) a.niv.fill(0) // l'immeuble « vieillit » sous les yeux
+    a.vis += ((montre ? 1 : 0) - a.vis) * (1 - Math.exp(-d * 4.5))
+    if (!montre && a.vis < 0.004) a.vis = 0
     if (g) g.visible = a.vis > 0
     if (a.vis <= 0) return
     const k = 1 - Math.exp(-d * 3.6)
@@ -292,26 +356,32 @@ export function CouchesUsure({ immeuble, lots, etat, visible, c1 = false, qualit
       const e = c[i] - a.niv[i]
       a.niv[i] = Math.abs(e) < 1e-4 ? c[i] : a.niv[i] + e * k
     }
-    const [fissures, peinture, humidite, salissures, colonne, toitAbime, sol] = a.niv
+    // ORDRE : fissuresFacade, peintureEcaillee, humidite, salissures, colonneAbimee, toitAbime, fissuresSol
+    const n = a.niv
     const decal = EP_ISOLANT * sortieDouce(isolant.current ?? 0)
-    for (const m of [ressources.se, ressources.no]) {
-      m.u.uNiv.value.set(fissures, peinture, humidite, salissures)
-      m.u.uNiv2.value.set(colonne, a.vis, 0, 0)
-      m.u.uDecalToit.value = decal
-    }
-    ressources.toit.u.uNivT.value.set(toitAbime, a.vis)
-    ressources.sol.u.uNivS.value.set(sol, a.vis, colonne, humidite)
-    ressources.rouille.u.uNivC.value.set(colonne, a.vis)
+    majFacades(ressources.se, n, a.vis, decal)
+    majFacades(ressources.no, n, a.vis, decal)
+    ressources.toit.u.uNivT.value.set(n[5], a.vis)
+    ressources.sol.u.uNivS.value.set(n[6], a.vis, n[4], n[2])
+    ressources.rouille.u.uNivC.value.set(n[4], a.vis)
     if (toit.current) toit.current.position.y = yToit + decal
   })
 
+  // Les couches ne captent aucun clic ni survol : les logements et l'immeuble, juste derrière, les reçoivent.
   return (
     <group ref={groupe} visible={false} name="couches-usure">
-      <mesh geometry={geometries.sol} material={ressources.sol.materiau} renderOrder={1} receiveShadow frustumCulled={false} />
-      <mesh geometry={geometries.se} material={ressources.se.materiau} renderOrder={2} receiveShadow />
-      <mesh geometry={geometries.no} material={ressources.no.materiau} renderOrder={2} receiveShadow />
-      <mesh ref={toit} geometry={geometries.toit} material={ressources.toit.materiau} position={[0, yToit, 0]} renderOrder={2} receiveShadow />
-      <mesh geometry={geometries.colonne} material={ressources.rouille.materiau} position={[COLONNE_EAU.x, 0, COLONNE_EAU.z]} renderOrder={3} receiveShadow />
+      <mesh geometry={geometries.sol} material={ressources.sol.materiau} raycast={sansRayon} renderOrder={1} receiveShadow frustumCulled={false} />
+      <mesh geometry={geometries.se} material={ressources.se.materiau} raycast={sansRayon} renderOrder={2} receiveShadow />
+      <mesh geometry={geometries.no} material={ressources.no.materiau} raycast={sansRayon} renderOrder={2} receiveShadow />
+      <mesh ref={toit} geometry={geometries.toit} material={ressources.toit.materiau} raycast={sansRayon} position={[0, yToit, 0]} renderOrder={2} receiveShadow />
+      <mesh
+        geometry={geometries.colonne}
+        material={ressources.rouille.materiau}
+        raycast={sansRayon}
+        position={[COLONNE_EAU.x, 0, COLONNE_EAU.z]}
+        renderOrder={3}
+        receiveShadow
+      />
     </group>
   )
 }

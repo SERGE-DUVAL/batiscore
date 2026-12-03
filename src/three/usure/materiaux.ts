@@ -164,27 +164,37 @@ export function materiauFacades(masque: THREE.Texture, bruit: THREE.Texture, ech
       float coin = exp(-min(sl, lf - sl) / 0.6);
       float biais = 0.3 * sud + 0.14 * est - 0.12 * nord + 0.06 * ouest
         + 0.3 * clamp(p.y / uHauteur, 0.0, 1.0) + 0.34 * fen + 0.12 * dalle + 0.12 * coin + 0.18 * mouille;
-      float tP = b1.r * 0.72 + b2.g * 0.28;
-      float dP = (0.74 * Lp - 0.47) + 0.5 * biais - tP + (b3.b - 0.5) * 0.05;
+      // grandes plaques cohérentes (bruit lent), bord découpé par un bruit plus fin
+      float tP = b1.r * 0.8 + b2.g * 0.2;
+      float dP = (0.74 * Lp - 0.47) + 0.5 * biais - tP + (b3.b - 0.5) * 0.045;
       float actif = step(0.02, Lp);
       float ecaille = smoothstep(0.0, 0.012, dP) * actif;
-      float avant = smoothstep(-0.07, -0.006, dP) * (1.0 - ecaille) * actif;
+      float avant = smoothstep(-0.06, -0.006, dP) * (1.0 - ecaille) * actif;
       float ecailles = 1.0 - smoothstep(0.04, 0.12, b3.a);
-      dessus(acc, lin(vec3(0.46, 0.44, 0.4)), avant * ecailles * 0.5);
+      dessus(acc, lin(vec3(0.5, 0.48, 0.44)), avant * ecailles * 0.4);
+      // lèvre : la peinture décollée se soulève et accroche la lumière
       float levre = smoothstep(-0.016, -0.002, dP) * (1.0 - ecaille) * actif;
-      dessus(acc, lin(vec3(1.0, 0.985, 0.95)), levre * 0.5);
-      vec3 enduit = lin(vec3(0.67, 0.65, 0.61)) * (0.8 + 0.32 * b2.b);
-      enduit = mix(enduit, lin(vec3(0.52, 0.51, 0.48)), smoothstep(0.55, 0.92, b3.r) * 0.55);
-      float ombre = ecaille * (1.0 - smoothstep(0.01, 0.045, dP));
-      enduit *= 1.0 - 0.4 * ombre;
+      dessus(acc, lin(vec3(1.0, 0.985, 0.95)), levre * 0.45);
+      // dessous : enduit ciment gris, à peine nuancé, ombré le long du bord
+      vec3 enduit = lin(vec3(0.66, 0.645, 0.61)) * (0.9 + 0.14 * b1.g + 0.05 * (b3.b - 0.5));
+      enduit = mix(enduit, lin(vec3(0.55, 0.54, 0.5)), smoothstep(0.6, 0.95, b2.b) * 0.3);
+      float ombre = ecaille * (1.0 - smoothstep(0.01, 0.04, dP));
+      enduit *= 1.0 - 0.38 * ombre;
       dessus(acc, enduit, ecaille);
       hUsure += (1.0 - ecaille) * 0.02 * actif + levre * 0.01;
 
-      // Humidité : bande sombre, auréole de salpêtre, mousse verdâtre au ras du sol
+      // Humidité : bande sombre, voile poudreux de salpêtre sous la ligne de remontée, auréoles (lignes de marée)
       dessus(acc, lin(vec3(0.38, 0.35, 0.29)), mouille * (0.2 + 0.32 * fond));
-      float maree = (1.0 - smoothstep(0.0, 0.1, abs(p.y - hautHum + 0.06))) * smoothstep(0.4, 0.75, b3.g) * smoothstep(0.1, 0.4, Lh);
-      float sel = mouille * smoothstep(0.72, 0.93, b2.a) * smoothstep(0.25, 0.7, Lh) * 0.55;
-      dessus(acc, lin(vec3(0.95, 0.94, 0.9)), max(maree * 0.7, sel));
+      float yh = p.y - hautHum + 0.06 + (b2.g - 0.5) * 0.07;
+      float pxY = max(fwidth(p.y), 0.003);
+      float voile = smoothstep(-0.6, -0.1, yh) * (1.0 - smoothstep(-0.1, -0.02, yh));
+      float poudre = smoothstep(0.38, 0.85, b2.r * 0.55 + b3.g * 0.45);
+      float sel = voile * poudre * smoothstep(0.2, 0.65, Lh) * 0.5;
+      float m1 = 1.0 - smoothstep(0.0, 0.014 + pxY, abs(yh + 0.012));
+      float m2 = 1.0 - smoothstep(0.0, 0.01 + pxY, abs(yh + 0.19 + (b1.g - 0.5) * 0.08));
+      float marees = smoothstep(0.1, 0.4, Lh) * (0.55 + 0.45 * b3.r) * mur;
+      dessus(acc, lin(vec3(0.92, 0.9, 0.85)), max(sel, m1 * 0.55 * marees));
+      dessus(acc, lin(vec3(0.46, 0.41, 0.33)), m2 * 0.32 * marees * smoothstep(0.35, 0.7, Lh));
       float fm = 0.55 * sud + 0.85 * est + 1.3 * nord + 1.0 * ouest;
       float mousse = smoothstep(pied + 0.25 + 0.55 * Lh, pied - 0.05, p.y) * smoothstep(0.45, 0.75, b2.r * 0.6 + b3.r * 0.4)
         * smoothstep(0.15, 0.6, Lh) * fm;
@@ -205,14 +215,19 @@ export function materiauFacades(masque: THREE.Texture, bruit: THREE.Texture, ech
       dessus(acc, lin(vec3(0.3, 0.3, 0.25)), eau * 0.55);
       dessus(acc, lin(vec3(0.31, 0.39, 0.19)), eau * smoothstep(0.55, 0.8, b2.r) * 0.45);
 
-      // Fissures : trait sombre qui s'allonge et s'élargit avec le niveau, auréole de poussière autour
+      // Fissures : trait sombre qui s'allonge et s'élargit avec le niveau (cœur sombre, bord adouci),
+      // auréole de poussière autour ; de loin, le trait reste lisible grâce au masque flouté (mipmaps).
       float Lf = uNiv.x;
       float seuil = 1.0 - 0.9 * Lf;
-      float fi = smoothstep(0.0, 0.04, m.r - seuil) * step(0.02, Lf);
-      float mb = texture(uMasque, uvA, 2.5).r;
-      float aur = smoothstep(0.0, 0.2, mb - seuil * 0.55) * step(0.02, Lf);
-      dessus(acc, lin(vec3(0.42, 0.4, 0.36)), aur * 0.28);
-      dessus(acc, lin(vec3(0.07, 0.06, 0.05)), fi * 0.95);
+      float af = step(0.02, Lf);
+      float fi = smoothstep(0.0, 0.22, m.r - seuil) * af;
+      float mb = texture(uMasque, uvA, 1.5).r;
+      float aur = smoothstep(0.0, 0.2, mb - seuil * 0.55) * af;
+      float loin = smoothstep(0.012, 0.045, fwidth(p.y));
+      float fiLoin = smoothstep(0.0, 0.14, max(m.r, mb * 1.4) - seuil * 0.7) * af * loin;
+      dessus(acc, lin(vec3(0.4, 0.38, 0.34)), aur * 0.3);
+      dessus(acc, lin(vec3(0.19, 0.17, 0.15)), fiLoin * 0.75);
+      dessus(acc, lin(vec3(0.12, 0.105, 0.095)), fi * 0.92);
       hUsure -= fi * 0.03;
 
       hUsure *= 1.0 - smoothstep(0.02, 0.09, fwidth(p.y));
@@ -223,6 +238,39 @@ export function materiauFacades(masque: THREE.Texture, bruit: THREE.Texture, ech
   })
   return { materiau, u }
 }
+
+/** Cellules de Voronoï calculées dans le shader : distance au bord (m) et centre de la cellule (m). */
+const VORONOI = /* glsl */ `
+vec2 hashUsure(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.103, 0.0973));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.xx + q.yz) * q.zy);
+}
+float cellule(vec2 x, float taille, out vec2 site) {
+  vec2 c = x / taille;
+  vec2 n = floor(c);
+  vec2 f = c - n;
+  float d1 = 8.0;
+  float d2 = 8.0;
+  vec2 s1 = n;
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 g = vec2(float(i), float(j));
+      vec2 o = g + 0.12 + 0.76 * hashUsure(n + g);
+      vec2 r = o - f;
+      float d = dot(r, r);
+      if (d < d1) { d2 = d1; d1 = d; s1 = n + o; }
+      else if (d < d2) { d2 = d; }
+    }
+  }
+  site = s1 * taille;
+  return 0.5 * (sqrt(d2) - sqrt(d1)) * taille;
+}
+/** Couverture d'un pixel (demi-largeur aa) par un trait de demi-largeur w, e = distance au milieu du trait. */
+float trait(float e, float w, float aa) {
+  return clamp((min(e + aa, w) - max(e - aa, -w)) / (2.0 * aa), 0.0, 1.0);
+}
+`
 
 // ---------------------------------------------------------------------------
 // Toit-terrasse
@@ -249,6 +297,7 @@ export function materiauToit(texture: THREE.Texture, bruit: THREE.Texture, demi:
       uniform vec2 uNivT;
       uniform vec2 uDemi;
       varying vec2 vXZ;
+      ${VORONOI}
     `,
     couleur: /* glsl */ `
     {
@@ -263,25 +312,25 @@ export function materiauToit(texture: THREE.Texture, bruit: THREE.Texture, demi:
       // Couleur passée par le soleil : voile clair irrégulier, plus marqué loin des relevés
       float bordure = min(uDemi.x - abs(vXZ.x), uDemi.y - abs(vXZ.y));
       float passe = L * (0.45 + 0.55 * b1.r) * smoothstep(0.05, 0.7, bordure);
-      dessus(acc, lin(vec3(0.62, 0.6, 0.56)) * (0.9 + 0.2 * b3.b), passe * 0.45);
+      dessus(acc, lin(vec3(0.6, 0.58, 0.54)) * (0.9 + 0.2 * b3.b), passe * 0.62);
       // Mousses et dépôts sombres le long des relevés d'acrotère
       float releve = (1.0 - smoothstep(0.0, 0.35 + 0.25 * b2.g, bordure)) * smoothstep(0.2, 0.7, L);
       dessus(acc, lin(vec3(0.24, 0.26, 0.18)), releve * 0.5 * smoothstep(0.35, 0.7, b2.r));
 
-      // Traces de flaques : fond sombre et humide, auréole claire de dépôts, algues
+      // Flaques (eau stagnante) : fond sombre et lisse qui reflète le ciel, fin liseré de dépôts, algues
       float pv = m.a - (1.0 - 0.95 * L);
-      float flaque = smoothstep(0.0, 0.06, pv);
-      float aureole = smoothstep(-0.04, 0.0, pv) * (1.0 - smoothstep(0.0, 0.05, pv));
-      dessus(acc, lin(vec3(0.74, 0.72, 0.66)), aureole * 0.55);
-      dessus(acc, lin(vec3(0.16, 0.18, 0.17)), flaque * 0.55);
-      dessus(acc, lin(vec3(0.3, 0.36, 0.2)), flaque * smoothstep(0.5, 0.8, b2.r) * 0.35);
-      rugUsure = mix(0.92, 0.3, flaque);
+      float flaque = smoothstep(0.0, 0.05, pv);
+      float aureole = smoothstep(-0.035, 0.0, pv) * (1.0 - smoothstep(0.0, 0.04, pv));
+      dessus(acc, lin(vec3(0.55, 0.53, 0.49)), aureole * 0.35);
+      dessus(acc, lin(vec3(0.2, 0.22, 0.23)), flaque * 0.62);
+      dessus(acc, lin(vec3(0.27, 0.32, 0.19)), flaque * smoothstep(0.55, 0.85, b2.r) * 0.3);
+      rugUsure = mix(0.92, 0.12, flaque);
 
       // Rustines : bitume plus noir posé en réparation, joint plus clair
-      float ru = smoothstep(1.0 - 0.92 * L, 1.0 - 0.92 * L + 0.03, m.b);
-      dessus(acc, lin(vec3(0.13, 0.13, 0.14)) * (0.85 + 0.3 * b3.r), ru * 0.92);
-      float joint = ru * smoothstep(0.003, 0.02, fwidth(m.b));
-      dessus(acc, lin(vec3(0.33, 0.32, 0.3)), joint * 0.8);
+      float ru = smoothstep(1.0 - 0.92 * L, 1.0 - 0.92 * L + 0.04, m.b);
+      dessus(acc, lin(vec3(0.15, 0.15, 0.16)) * (0.9 + 0.2 * b3.r), ru * 0.9);
+      float joint = ru * (1.0 - smoothstep(0.04, 0.16, m.b - (1.0 - 0.92 * L)));
+      dessus(acc, lin(vec3(0.36, 0.35, 0.33)), joint * 0.5);
       hUsure += ru * 0.006;
 
       // Cloques : dômes qui gonflent (relief éclairé par le soleil), dessus délavé
@@ -291,11 +340,23 @@ export function materiauToit(texture: THREE.Texture, bruit: THREE.Texture, demi:
       dessus(acc, lin(vec3(0.56, 0.53, 0.49)), cloque * smoothstep(0.04, 0.3, cv) * 0.38);
       dessus(acc, lin(vec3(0.12, 0.11, 0.1)), cloque * (1.0 - smoothstep(0.0, 0.025, cv)) * 0.6);
 
-      // Fissures : grandes mailles puis faïençage
-      float fv = m.r - (1.0 - 0.9 * L);
-      float fis = smoothstep(0.0, 0.05, fv);
-      dessus(acc, lin(vec3(0.05, 0.05, 0.05)), fis * 0.9);
-      hUsure -= fis * 0.015;
+      // Fissures : grandes mailles d'abord, puis faïençage fin par zones ; chaque maille se fend à son tour
+      float pxT = max(fwidth(vXZ.x), fwidth(vXZ.y));
+      float aaT = max(pxT * 0.7, 0.0012);
+      if (L > 0.05) {
+        vec2 wT = vXZ + (b1.rg - 0.5) * 0.5 + (b3.rg - 0.5) * 0.025;
+        vec2 siteG;
+        float eG = cellule(wT, 1.9, siteG);
+        vec2 siteF;
+        float eF = cellule(wT * 1.03 + vec2(1.3, 2.9), 0.42, siteF);
+        float tG = 0.1 + 0.35 * b1.g + (hashUsure(floor(siteG * 3.1) + 0.5).x - 0.5) * 0.16;
+        float tF = 0.38 + 0.45 * (1.0 - b1.g) + (hashUsure(floor(siteF * 7.7) + 0.5).x - 0.5) * 0.2;
+        float wG = 0.022 * smoothstep(tG, tG + 0.3, L) * (0.75 + 0.5 * b2.b);
+        float wF = 0.009 * smoothstep(tF, tF + 0.25, L);
+        float fis = max(trait(eG, wG, aaT), trait(eF, wF, aaT) * 0.85) * (1.0 - smoothstep(0.12, 0.35, pxT));
+        dessus(acc, lin(vec3(0.07, 0.07, 0.07)), fis * 0.88);
+        hUsure -= fis * 0.015;
+      }
 
       hUsure *= 1.0 - smoothstep(0.02, 0.09, fwidth(vXZ.x));
       float alpha = acc.a * uNivT.y;
@@ -310,13 +371,11 @@ export function materiauToit(texture: THREE.Texture, bruit: THREE.Texture, demi:
 // Sol craquelé (et taches sur le parvis au pied de la colonne et de la descente)
 // ---------------------------------------------------------------------------
 
-export function materiauSol(texture: THREE.Texture, bruit: THREE.Texture, demi: [number, number], rect: [number, number]) {
+export function materiauSol(bruit: THREE.Texture, rect: [number, number]) {
   const u = {
-    uSol: { value: texture },
     uBruit: { value: bruit },
     /** sol craquelé, visibilité, rouille de la colonne, humidité. */
     uNivS: { value: new THREE.Vector4() },
-    uDemi: { value: new THREE.Vector2(demi[0], demi[1]) },
     uRect: { value: new THREE.Vector2(rect[0], rect[1]) },
   }
   const materiau = materiauUsure({
@@ -336,14 +395,14 @@ export function materiauSol(texture: THREE.Texture, bruit: THREE.Texture, demi: 
       vZone = aZone;
     `,
     fragmentPars: /* glsl */ `
-      uniform sampler2D uSol;
       uniform sampler2D uBruit;
       uniform vec4 uNivS;
-      uniform vec2 uDemi;
       uniform vec2 uRect;
       varying vec2 vXZ;
       varying vec2 vLocS;
       varying float vZone;
+      ${VORONOI}
+      float distImmeuble(vec2 p) { return length(max(abs(p) - uRect, 0.0)); }
     `,
     couleur: /* glsl */ `
     {
@@ -351,23 +410,47 @@ export function materiauSol(texture: THREE.Texture, bruit: THREE.Texture, demi: 
       vec4 n1 = texture2D(uBruit, vXZ * 0.18);
       vec4 n2 = texture2D(uBruit, vXZ * 0.9 + 0.3);
       if (vZone < 0.5) {
+        // Terre sèche : couronne claire de 2 à 6 m autour de l'immeuble, découpée en plaques par le retrait des argiles
         float L = uNivS.x;
-        vec4 s = texture2D(uSol, (vXZ + uDemi) / (2.0 * uDemi));
-        vec2 q = abs(vXZ) - uRect;
-        float d = length(max(q, 0.0));
-        float limite = 1.2 + 6.4 * L;
-        float sec = smoothstep(limite + 1.6, limite - 0.6, d + (n1.r - 0.5) * 1.6) * smoothstep(0.02, 0.15, L);
-        dessus(acc, lin(vec3(0.83, 0.74, 0.6)) * (0.9 + 0.2 * n2.b), sec * 0.5);
-        float act = smoothstep(s.b - 0.03, s.b + 0.03, L) * sec;
-        vec3 plaque = lin(mix(vec3(0.7, 0.58, 0.43), vec3(0.88, 0.8, 0.66), s.g));
-        dessus(acc, plaque, act * 0.9);
-        float w = 0.3 + 0.55 * L;
-        float c1 = smoothstep(1.0 - w, 1.0 - w + 0.15, s.r);
-        float c2 = smoothstep(1.0 - 0.8 * w, 1.0 - 0.8 * w + 0.15, s.a) * smoothstep(0.45, 0.85, L);
-        float fis = max(c1, c2) * act;
-        dessus(acc, lin(vec3(0.2, 0.13, 0.07)), fis * 0.95);
-        hUsure += act * s.g * 0.02 - fis * 0.03;
-        hUsure *= 1.0 - smoothstep(0.03, 0.12, fwidth(vXZ.x));
+        float d = distImmeuble(vXZ);
+        float limite = 1.7 + 4.5 * L + (n1.g - 0.5) * 1.6;
+        float sec = smoothstep(limite + 0.9, limite - 0.9, d) * smoothstep(0.02, 0.12, L);
+        // lectures de texture et dérivées hors de la branche (flot de contrôle uniforme)
+        vec4 n3 = texture2D(uBruit, vXZ * 2.9 + 0.7);
+        float px = max(fwidth(vXZ.x), fwidth(vXZ.y));
+        float aa = max(px * 0.7, 0.0015);
+        float net = 1.0 - smoothstep(0.08, 0.25, px);
+        if (sec > 0.002) {
+          vec2 w = vXZ + (n1.rg - 0.5) * 0.45 + (n3.rg - 0.5) * 0.035;
+          vec2 site;
+          float e1 = cellule(w, 0.62, site);
+          vec2 h1 = hashUsure(floor(site * 7.3) + 0.5);
+          float dS = distImmeuble(site);
+          float t1 = clamp((dS - 1.0) / 5.6 + (h1.x - 0.5) * 0.22, 0.0, 1.0);
+          float act = smoothstep(t1, t1 + 0.06, L) * sec;
+          // seconde génération de fentes, plus fines, dans les plaques les plus sèches
+          vec2 site2;
+          float e2 = cellule(w * 1.07 + vec2(3.1, 1.7), 0.27, site2);
+          vec2 h2 = hashUsure(floor(site2 * 11.1) + 0.5);
+          float t2 = 0.42 + 0.4 * clamp(dS / 6.0, 0.0, 1.0) + h2.x * 0.18;
+          float act2 = smoothstep(t2, t2 + 0.08, L) * step(h2.y, 0.62) * act;
+          // couleur : terre claire, chaque plaque un peu différente, bords relevés plus clairs
+          float lc = 0.004 + 0.016 * L * (1.0 - 0.45 * clamp(dS / 6.5, 0.0, 1.0));
+          lc *= 0.65 + 0.7 * n2.b;
+          float fis1 = trait(e1, lc, aa);
+          float fis2 = trait(e2, lc * 0.55, aa) * act2;
+          float fis = max(fis1 * act, fis2) * net;
+          float bordure = (1.0 - smoothstep(0.0, 0.07, e1 - lc)) * act * net;
+          vec3 terre = mix(vec3(0.69, 0.63, 0.53), vec3(0.8, 0.75, 0.66), clamp(h1.y * 0.6 + n2.r * 0.4, 0.0, 1.0));
+          terre *= 0.94 + 0.12 * n3.b;
+          dessus(acc, lin(terre), sec * (0.62 + 0.3 * act));
+          dessus(acc, lin(vec3(0.86, 0.82, 0.74)), bordure * 0.35);
+          dessus(acc, lin(vec3(0.22, 0.18, 0.14)), fis * 0.92);
+          // de loin, le réseau se fond en une teinte un peu plus sombre
+          dessus(acc, lin(vec3(0.5, 0.45, 0.38)), act * (1.0 - net) * 0.25);
+          hUsure += bordure * 0.01 - fis * 0.02;
+        }
+        hUsure *= 1.0 - smoothstep(0.03, 0.1, px);
       } else {
         // tache sur le parvis : rouille (zone 1) ou eau et mousse (zone 2)
         vec2 c = vLocS * 2.0 - 1.0;

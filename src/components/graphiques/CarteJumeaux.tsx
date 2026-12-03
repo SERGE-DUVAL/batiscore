@@ -44,6 +44,52 @@ export default function CarteJumeaux({
   const k = rayonMax / (nbAnneaux * pas)
   const anneaux = Array.from({ length: nbAnneaux }, (_, i) => (i + 1) * pas)
 
+  // Position vraie de chaque jumeau, puis position du repère écartée pour qu'aucun ne se cache derrière un autre
+  // (ni derrière l'étoile). Un petit trait relie le repère à sa position vraie quand il a dû bouger.
+  const R = 11
+  const vraies = pos.map((p) => ({ x: cx + p.dx * k, y: cy - p.dy * k }))
+  const reperes = vraies.map((p) => ({ ...p }))
+  for (let it = 0; it < 80; it++) {
+    let bouge = false
+    for (let i = 0; i < reperes.length; i++) {
+      const ex = reperes[i].x - cx
+      const ey = reperes[i].y - cy
+      const dEtoile = Math.hypot(ex, ey)
+      const minEtoile = R + 16
+      if (dEtoile < minEtoile) {
+        const ux = dEtoile > 0.01 ? ex / dEtoile : Math.cos(i + 1)
+        const uy = dEtoile > 0.01 ? ey / dEtoile : Math.sin(i + 1)
+        reperes[i].x = cx + ux * minEtoile
+        reperes[i].y = cy + uy * minEtoile
+        bouge = true
+      }
+      for (let j = i + 1; j < reperes.length; j++) {
+        const dx = reperes[j].x - reperes[i].x
+        const dy = reperes[j].y - reperes[i].y
+        const d = Math.hypot(dx, dy)
+        const min = 2 * R + 3
+        if (d < min) {
+          const ux = d > 0.01 ? dx / d : Math.cos(j)
+          const uy = d > 0.01 ? dy / d : Math.sin(j)
+          const pousse = (min - d) / 2 + 0.1
+          reperes[i].x -= ux * pousse
+          reperes[i].y -= uy * pousse
+          reperes[j].x += ux * pousse
+          reperes[j].y += uy * pousse
+          bouge = true
+        }
+      }
+    }
+    if (!bouge) break
+  }
+  for (const r of reperes) {
+    r.x = Math.min(largeur - R - 2, Math.max(R + 2, r.x))
+    r.y = Math.min(hauteur - R - 2, Math.max(R + 2, r.y))
+  }
+  // L'étiquette de l'adresse va du côté où il y a le moins de jumeaux.
+  const dessous = reperes.filter((r) => r.y > cy).length
+  const etiquetteEnHaut = dessous > reperes.length / 2
+
   return (
     <div ref={ref} className="w-full select-none">
       <svg
@@ -71,17 +117,35 @@ export default function CarteJumeaux({
           </text>
         </g>
         {/* Liens vers l'immeuble actif */}
-        {actif !== null && pos[actif] && (
-          <line x1={cx} y1={cy} x2={cx + pos[actif].dx * k} y2={cy - pos[actif].dy * k} stroke={COULEURS.encre} strokeWidth={1.5} strokeDasharray="3 3" />
+        {actif !== null && vraies[actif] && (
+          <line x1={cx} y1={cy} x2={vraies[actif].x} y2={vraies[actif].y} stroke={COULEURS.encre} strokeWidth={1.5} strokeDasharray="3 3" />
         )}
         <path d={cheminEtoile(cx, cy, 13)} fill={COULEURS.etoile} stroke={COULEURS.encre} strokeWidth={1.5} strokeLinejoin="round" />
-        <text x={cx} y={cy + 27} textAnchor="middle" fontSize={11} fontWeight={700} fill={COULEURS.encre} stroke={COULEURS.zone} strokeWidth={3} paintOrder="stroke">
+        <text
+          x={cx}
+          y={etiquetteEnHaut ? cy - 20 : cy + 27}
+          textAnchor="middle"
+          fontSize={11}
+          fontWeight={700}
+          fill={COULEURS.encre}
+          stroke={COULEURS.zone}
+          strokeWidth={3}
+          paintOrder="stroke"
+        >
           {nomDemo}
         </text>
+        {/* Positions vraies des repères qu'il a fallu écarter */}
+        {reperes.map((r, i) =>
+          Math.hypot(r.x - vraies[i].x, r.y - vraies[i].y) > 3 ? (
+            <g key={`v${i}`} aria-hidden>
+              <line x1={vraies[i].x} y1={vraies[i].y} x2={r.x} y2={r.y} stroke={COULEURS.texte3} strokeWidth={1} />
+              <circle cx={vraies[i].x} cy={vraies[i].y} r={2.5} fill={COULEURS.encre} />
+            </g>
+          ) : null,
+        )}
         {jumeaux.map((j, i) => {
-          const p = pos[i]
-          const x = cx + p.dx * k
-          const y = cy - p.dy * k
+          const x = reperes[i].x
+          const y = reperes[i].y
           const estActif = actif === i
           return (
             <g

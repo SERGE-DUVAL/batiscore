@@ -4,7 +4,6 @@
  * - grand froid : neige, panaches de chaleur qui s'échappent du toit non isolé ;
  * - sécheresse : sol argileux craquelé autour de l'immeuble, fissures en escalier dans les angles ;
  * - orage : pluie rapide (éclairs dans Ciel.tsx, flaques et gouttière qui déborde dans Immeuble.tsx).
- * Rendu « état de l'immeuble » : seules les fissures restent, à leur niveau d'usure (etatImmeuble du contrat).
  * Les effets restent montés et se fondent en ≈ 1 s quand on change de scénario ou qu'on active « Après travaux ».
  * Les particules (≤ 2 300 au total) sont animées dans le GPU : aucune allocation par image.
  */
@@ -12,7 +11,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { MesureFissure } from '../../types'
-import { COUR, LARGEUR_IMMEUBLE, PROFONDEUR, emplacementFissure, type EtatImmeuble } from '../contrat'
+import { COUR, LARGEUR_IMMEUBLE, PROFONDEUR, emplacementFissure } from '../contrat'
 import { alea, lisse, useLissage, useProgression, type Ambiance } from './outils'
 import { geometrieParticules, materiauFissure, materiauFuite, materiauNeige, materiauOnde, materiauPluie } from './shaders'
 import { textureBoue } from './textures'
@@ -535,7 +534,6 @@ function Fissures({
 export function Effets({
   scenario,
   indice,
-  usure,
   mini,
   hautToit,
   isolationToit,
@@ -549,8 +547,6 @@ export function Effets({
   scenario: Ambiance
   /** Avancée dans le temps : 0 en 2025, 1 en 2030, 2 en 2050 (valeurs intermédiaires possibles). */
   indice: number
-  /** Rendu « état de l'immeuble » : niveaux d'usure (fissures du sol et des façades). */
-  usure?: EtatImmeuble | null
   mini: boolean
   /** Hauteur du dessus du toit-terrasse (m). */
   hautToit: number
@@ -571,11 +567,7 @@ export function Effets({
       <OndesChaleur actif={scenario === 'canicule'} intensite={0.6 + 0.2 * indice} hautToit={hautToit} c2={c2} c4={c4} />
       <Neige actif={scenario === 'froid'} nombre={Math.round(1100 * facteur)} />
       <FuitesChaleur actif={scenario === 'froid' && isolationToit < 50} hautToit={hautToit} c1={c1} />
-      {usure ? (
-        <Fissures actif sol={usure.fissuresSol} facade={usure.fissuresFacade} boue={0.75 * usure.fissuresSol} c6={c6} mesures={mesures} />
-      ) : (
-        <Fissures actif={seche} sol={croissanceFissures} facade={croissanceFissures} boue={0.55 + 0.08 * indice} c6={c6} mesures={mesures} />
-      )}
+      <Fissures actif={seche} sol={croissanceFissures} facade={croissanceFissures} boue={0.55 + 0.16 * indice} c6={c6} mesures={mesures} />
       <Pluie actif={scenario === 'orage'} nombre={Math.round(1200 * facteur)} densite={Math.min(1, 0.7 + 0.15 * indice)} />
     </>
   )

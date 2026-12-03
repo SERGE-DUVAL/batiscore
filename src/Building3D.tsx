@@ -9,7 +9,7 @@
  *
  * Trois rendus (prop `rendu` du contrat) : « scenario » (effets climatiques et points de faille, par défaut),
  * « normal » (l'immeuble propre, tel qu'on le voit dans la rue) et « etat » (ses vraies couleurs avec l'usure
- * de l'année : écailles, humidité, coulures, fissures, toit abîmé, colonne rouillée). Avec `anneeContinue`,
+ * de l'année d'après etatImmeuble() : couches de src/three/usure, posées sur l'immeuble). Avec `anneeContinue`,
  * couleurs et effets suivent une année civile continue entre 2025 et 2050.
  *
  * Les repères (pastilles, étiquettes) sont du HTML posé sur le canvas et placé à chaque image par projection.
@@ -26,11 +26,11 @@ import { risques } from './engine'
 import {
   AMBIANCES,
   CAMERA,
+  anneeProche,
   encadrerAnnee,
   etatImmeuble,
   faillesScenario,
   hauteurImmeuble,
-  anneeProche,
   positionLot,
   valeurLot,
   valeurLotAnnee,
@@ -44,7 +44,7 @@ import { BriseSoleil, ColonneEau, Descente, EP_BANDEAU, Fenetres, Logements, Str
 import { filtrerAvertissementsThree, lisse, type Ambiance } from './three/realiste/outils'
 import { CalqueReperes, Projection, creerRegistre, type Registre } from './three/realiste/Reperes'
 import { Sol, ancreEmprise } from './three/realiste/Sol'
-import { Usure } from './three/realiste/Usure'
+import { CouchesUsure } from './three/usure/Usure'
 import type { Immeuble, Lot, MesureFissure, SolutionId } from './types'
 import { cx } from './ui'
 
@@ -58,12 +58,15 @@ function indiceAnnee(anneeCivile: number): number {
   return avant === 2025 ? t : 1 + t
 }
 
-/** Couleurs de façade des rendus « normal » et « état » : enduit crème, socle plus soutenu au rez-de-chaussée. */
-const PEINTURE = { etage: new THREE.Color('#efe7da'), rdc: new THREE.Color('#ddd2c1'), sale: new THREE.Color('#b3a998') }
+/**
+ * Couleurs de façade des rendus « normal » et « état » : enduit crème, socle plus soutenu au rez-de-chaussée.
+ * En rendu « état », l'enduit se ternit un peu avec les salissures (les coulures sont dessinées par les couches d'usure).
+ */
+const PEINTURE = { etage: new THREE.Color('#f6efe3'), rdc: new THREE.Color('#e4d9c7'), sale: new THREE.Color('#b3a998') }
 
 function couleurFacade(lot: Lot, salissures: number): string {
   const c = (lot.etage === 0 ? PEINTURE.rdc : PEINTURE.etage).clone()
-  if (salissures > 0) c.lerp(PEINTURE.sale, 0.4 * salissures)
+  if (salissures > 0) c.lerp(PEINTURE.sale, 0.22 * salissures)
   return `#${c.getHexString()}`
 }
 
@@ -149,7 +152,8 @@ function cadrage(H: number, lots: Lot[], focus: string | null, mini: boolean, as
   const lot = focus ? lots.find((l) => l.id === focus) : undefined
   if (lot) {
     const [x, y] = positionLot(lot)
-    const points = boite(x - 4.5, x + 4.5, Math.max(0, y - 4), y + 4, -4.6, 4.8)
+    // Cadre centré sur la façade sud du logement (sa face visible), avec un peu de contexte autour.
+    const points = boite(x - 6, x + 6, y - 4.5, y + 4.5, 4.4, 4.6)
     return cadrer(points, dir, a, mini ? { haut: 0.08, bas: 0.08, cote: 0.06 } : { haut: 0.22, bas: 0.2, cote: 0.08 })
   }
   // L'immeuble (avec l'édicule du toit et la colonne d'eau) et le début de la cour (points de faille au sol).
@@ -215,7 +219,6 @@ function CameraRig({
     a.t = 0
   }, [pose, focus, recentrage, camera, controles, interagi])
 
-
   // Avant la mise à jour des contrôles (priorité −1) : aucune allocation.
   useFrame((_, dt) => {
     const a = anim.current
@@ -249,7 +252,11 @@ interface PropsScene {
   couleurs: Map<string, string>
   mesures: MesureFissure[]
   croissance: number
+  /** Niveaux d'usure (rendu « etat »), null sinon. */
   usure: EtatImmeuble | null
+  /** Couches d'usure montées (un rendu sans climat a été demandé) et visibles (rendu « etat »). */
+  couchesUsure: boolean
+  usureVisible: boolean
   batimentReel?: BatimentBdnb | null
   rotationAuto: boolean
   lotSelectionne: string | null
@@ -276,6 +283,8 @@ function Scene({
   mesures,
   croissance,
   usure,
+  couchesUsure,
+  usureVisible,
   batimentReel,
   rotationAuto,
   lotSelectionne,
@@ -360,18 +369,17 @@ function Scene({
           c1={fait('c1')}
           c2={fait('c2')}
           correctionEtancheite={fait('c1') || fait('c2')}
-          usure={usure?.toitAbime ?? 0}
         />
-        <ColonneEau b={b} scenario={ambiance} c5={fait('c5')} rouille={usure?.colonneAbimee ?? 0} />
+        <ColonneEau b={b} scenario={ambiance} c5={fait('c5')} />
         <BriseSoleil lots={lots} niveaux={b.niveaux} c3={fait('c3')} />
         <Descente b={b} scenario={ambiance} c6={fait('c6')} indice={indice} />
-        <Usure lots={lots} niveaux={b.niveaux} H={H} etat={usure} />
+        {/* Usure de l'année (fissures, peinture écaillée, humidité, coulures, toit, colonne, sol) : sans lancer de rayon. */}
+        {couchesUsure && <CouchesUsure immeuble={b} lots={lots} etat={usure} visible={usureVisible} c1={fait('c1')} />}
       </group>
 
       <Effets
         scenario={ambiance}
         indice={indice}
-        usure={usure}
         mini={mini}
         hautToit={H + EP_BANDEAU / 2 + 0.08}
         isolationToit={b.toit.isolation}
@@ -452,6 +460,10 @@ export default function Building3D(props: PropsScene3D) {
     () => (rendu === 'etat' ? etatImmeuble(b, anneeCivile ?? annee, travaux, apresTravaux) : null),
     [rendu, b, anneeCivile, annee, travaux, apresTravaux],
   )
+  // Couches d'usure : montées dès qu'un rendu sans climat est demandé (leurs textures se préparent pendant un temps
+  // mort, pour que « Voir l'état » soit immédiat), jamais sur une page qui n'affiche que les scénarios.
+  const [couchesUsure, setCouchesUsure] = useState(!mini && !climat)
+  if (!mini && !climat && !couchesUsure) setCouchesUsure(true)
   const couleurs = useMemo(() => {
     if (climat) return new Map([...valeurs].map(([id, v]) => [id, v.couleur]))
     return new Map(lots.map((l) => [l.id, couleurFacade(l, usure?.salissures ?? 0)]))
@@ -540,6 +552,8 @@ export default function Building3D(props: PropsScene3D) {
           mesures={mesures}
           croissance={croissance}
           usure={usure}
+          couchesUsure={couchesUsure}
+          usureVisible={rendu === 'etat'}
           batimentReel={batimentReel}
           rotationAuto={rotationAuto}
           lotSelectionne={lotSelectionne}

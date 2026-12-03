@@ -242,13 +242,13 @@ export default function BarreAnnees({
         <div className="flex items-center gap-3">
           {boutonLecture}
           <div className="min-w-0 flex-1">
-            <p className={cx('text-[11px] font-semibold uppercase tracking-wider', sombre ? 'text-white/65' : 'text-slate-500')}>Faites avancer le temps</p>
+            <p className={cx('truncate text-[11px] font-semibold uppercase tracking-wider', sombre ? 'text-white/65' : 'text-slate-500')}>Glissez les années</p>
             <p className="font-display text-[30px] font-bold leading-none tabular-nums tracking-tight" style={{ color: couleurTexte }}>
               {an}
             </p>
           </div>
           {detail && (
-            <p id={idDetail} className={cx('max-w-[48%] text-right text-xs font-semibold leading-snug', sombre ? 'text-white/85' : 'text-slate-600')}>
+            <p id={idDetail} className={cx('max-w-[44%] text-right text-xs font-semibold leading-snug', sombre ? 'text-white/85' : 'text-slate-600')}>
               {detail}
             </p>
           )}

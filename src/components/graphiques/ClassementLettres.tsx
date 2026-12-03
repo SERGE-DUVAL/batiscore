@@ -41,7 +41,7 @@ export function ColonnesLettres({
   const [actif, setActif] = useState<Lettre | null>(null)
   const fermer = useCallback(() => setActif(null), [])
   useToucherDehors(ref, actif !== null, fermer)
-  const m = { g: 8, d: 8, h: libelleMiseEnAvant ? 44 : 26, b: 40 }
+  const m = { g: 8, d: 8, h: libelleMiseEnAvant ? 62 : 26, b: 40 }
   const valeurs = LETTRES.map((l) => Math.max(0, distribution[l] ?? 0))
   const total = valeurs.reduce((s, v) => s + v, 0)
   const geo = useMemo(() => {
@@ -99,10 +99,10 @@ export function ColonnesLettres({
                 </text>
                 {enAvant && libelleMiseEnAvant && (
                   <g pointerEvents="none">
-                    <path d={cheminEtoile(cx, y - 30, 8)} fill={COULEURS.etoile} stroke={COULEURS.encre} strokeWidth={1.2} strokeLinejoin="round" />
+                    <path d={cheminEtoile(cx, y - 29, 8)} fill={COULEURS.etoile} stroke={COULEURS.encre} strokeWidth={1.2} strokeLinejoin="round" />
                     <text
                       x={borner(cx, 70, largeur - 70)}
-                      y={y - 44}
+                      y={y - 43}
                       textAnchor="middle"
                       fontSize={11.5}
                       fontWeight={700}

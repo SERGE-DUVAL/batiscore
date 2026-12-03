@@ -95,7 +95,7 @@ export default function PhraseCle({
       const autres = constats.length - 1
       texte = (
         <>
-          {apres ? 'Après travaux, en' : 'En'} {an}, ce qui se voit le plus : {f('alerte', minuscule(pire.libelle))} ({pire.gravite}).
+          {apres ? 'Après travaux, en' : 'En'} {an}, ce qui se voit le plus : {f(pire.gravite === 'grave' ? 'alerte' : 'chaud', minuscule(pire.libelle))} ({pire.gravite}).
           {autres > 0 && (
             <>
               {' '}
@@ -199,13 +199,14 @@ export default function PhraseCle({
   return (
     <div
       className={cx(
-        'flex gap-3 rounded-2xl p-3 shadow-carte ring-1 transition-colors duration-500 sm:p-3.5',
+        // Hauteur minimale : la 3D ne saute pas quand la phrase change de longueur (années, scénarios).
+        'flex items-start gap-3 rounded-2xl p-3 shadow-carte ring-1 transition-colors duration-500 sm:p-3.5 md:min-h-[6.25rem] md:items-center',
         sombre ? 'bg-[#12243F] ring-white/10' : 'bg-white ring-slate-200/80',
       )}
       style={{ borderLeft: `4px solid ${sombre ? '#ff1f5a' : couleur}` }}
     >
       <span
-        className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl"
+        className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl md:mt-0"
         style={sombre ? { background: 'rgba(255,31,90,.16)', color: '#ff5c8a' } : { background: `${couleur}1f`, color: couleur }}
       >
         {icone}

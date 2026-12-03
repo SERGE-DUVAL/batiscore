@@ -123,7 +123,7 @@ function Pastille({ fiche, rang, onOuvrir }: { fiche: FicheFaille; rang: number;
       </span>
       <span
         className={cx(
-          'pointer-events-none absolute left-full top-1/2 ml-2 hidden max-w-[15rem] -translate-y-1/2 truncate whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold shadow-lg sm:block',
+          'pointer-events-none absolute left-full top-1/2 ml-2 hidden max-w-[18rem] -translate-y-1/2 truncate whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold shadow-lg sm:block',
           fiche.corrige ? 'bg-emerald-600/95 text-white' : 'bg-slate-900/85 text-white',
           'opacity-90 transition-opacity group-hover:opacity-100',
         )}
@@ -139,24 +139,37 @@ function Pastille({ fiche, rang, onOuvrir }: { fiche: FicheFaille; rang: number;
 // Étiquettes des logements
 // ---------------------------------------------------------------------------
 
-/** Texte court d'une étiquette : « 6-A · 38,2 °C », « RDC-B · 72/100 ». */
-export function texteCourt(lot: Lot, v: ValeurLot, scenario: Scenario): string {
-  const valeur = scenario === 'canicule' || scenario === 'froid' ? degres(v.valeur) : `${Math.round(v.valeur)}/100`
-  return `${lot.numero} · ${valeur}`
+/** Valeur affichée d'un logement : « 38,2 °C » (canicule, grand froid) ou « 72/100 » (risque). */
+function valeurCourte(v: ValeurLot, scenario: Scenario): string {
+  return scenario === 'canicule' || scenario === 'froid' ? degres(v.valeur) : `${Math.round(v.valeur)}/100`
 }
 
-function Etiquette({ couleur, texte, mode }: { couleur?: string; texte: string; mode: 'compacte' | 'survol' | 'selection' }) {
-  const forte = mode !== 'compacte'
+/**
+ * Étiquette de « Afficher les valeurs de tous les logements » : le numéro au-dessus de la valeur (« 6-A · 38,2 °C »
+ * sur deux lignes), assez étroite pour que les trois logements d'un étage restent lisibles côte à côte.
+ */
+function EtiquetteCompacte({ lot, v, scenario }: { lot: Lot; v: ValeurLot; scenario: Scenario }) {
+  return (
+    <div className="pointer-events-none select-none rounded-md bg-white/90 px-1 py-[3px] text-center leading-none text-slate-900 shadow ring-1 ring-black/10">
+      <span className="block text-[8px] font-semibold text-slate-500 sm:text-[9px]">
+        {lot.numero}
+        <span className="sr-only"> : </span>
+      </span>
+      <span className="mt-px block text-[10px] font-bold tabular-nums sm:text-[11px]">{valeurCourte(v, scenario)}</span>
+    </div>
+  )
+}
+
+/** Étiquette du logement survolé ou sélectionné : « 6-A · 38,2 °C ». */
+function Etiquette({ couleur, texte, mode }: { couleur?: string; texte: string; mode: 'survol' | 'selection' }) {
   return (
     <div
       className={cx(
-        'pointer-events-none flex select-none items-center whitespace-nowrap rounded-full font-semibold tabular-nums text-slate-900 shadow-md',
-        forte
-          ? cx('gap-1.5 bg-white px-2.5 py-1 text-[13px] ring-2', mode === 'selection' ? 'ring-teal-500' : 'ring-white')
-          : 'gap-1 bg-white/90 px-1.5 py-0.5 text-[10px] ring-1 ring-black/5 sm:text-[11px]',
+        'pointer-events-none flex select-none items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-[13px] font-semibold tabular-nums text-slate-900 shadow-md ring-2',
+        mode === 'selection' ? 'ring-teal-500' : 'ring-white',
       )}
     >
-      {couleur && <span className={cx('shrink-0 rounded-full ring-1 ring-black/15', forte ? 'h-2.5 w-2.5' : 'h-2 w-2')} style={{ background: couleur }} aria-hidden />}
+      {couleur && <span className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/15" style={{ background: couleur }} aria-hidden />}
       {texte}
     </div>
   )
@@ -164,7 +177,7 @@ function Etiquette({ couleur, texte, mode }: { couleur?: string; texte: string; 
 
 function ancreLot(lot: Lot, forte: boolean): Ancre {
   const [x, y] = positionLot(lot)
-  return forte ? { x, y: y + HAUTEUR_NIVEAU * 0.5 + 0.35, z: PROFONDEUR / 2 + 0.4, face: true } : { x, y: y + 0.15, z: PROFONDEUR / 2 + 0.3, face: true }
+  return forte ? { x, y: y + HAUTEUR_NIVEAU * 0.5 + 0.35, z: PROFONDEUR / 2 + 0.4, face: true } : { x, y: y - 0.1, z: PROFONDEUR / 2 + 0.3, face: true }
 }
 
 // ---------------------------------------------------------------------------
@@ -205,7 +218,7 @@ export function CalqueReperes({
     <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
       {emprise && (
         <Repere registre={registre} id="emprise" ancre={{ x: emprise.position[0], y: emprise.position[1], z: emprise.position[2] }} plan={1}>
-          <span className="block select-none whitespace-nowrap rounded-full border border-dashed border-teal-700/70 bg-white/85 px-2 py-0.5 text-[10px] font-semibold text-teal-800 shadow-sm">
+          <span className="hidden select-none whitespace-nowrap rounded-full border border-dashed border-teal-700/70 bg-white/85 px-2 py-0.5 text-[10px] font-semibold text-teal-800 shadow-sm sm:block">
             {emprise.texte}
           </span>
         </Repere>
@@ -217,7 +230,7 @@ export function CalqueReperes({
           if (!v || lot.id === survol || lot.id === selection) return null
           return (
             <Repere key={lot.id} registre={registre} id={`lot-${lot.id}`} ancre={ancreLot(lot, false)} plan={10}>
-              <Etiquette couleur={v.couleur} texte={texteCourt(lot, v, scenario)} mode="compacte" />
+              <EtiquetteCompacte lot={lot} v={v} scenario={scenario} />
             </Repere>
           )
         })}

@@ -79,8 +79,8 @@ function PieceVueBrute({ piece, faute, onSurvol, onSurvolFin, onClic, children }
     const t = maintenant()
     const e = valeurAnimation(etat.eclatement, t)
     const w = valeurAnimation(etat.travaux, t)
-    const [dx, dy, dz] = piece.decalage
-    g.position.set(dx * e, dy * e, dz * e)
+    const dec = piece.decalage
+    g.position.set(dec[0] * e, dec[1] * e, dec[2] * e)
     const a = anime.current
     const isolee = etat.isolee
     const cibleFondu = isolee === null || isolee === piece.couche ? 1 : 0.15
@@ -89,7 +89,9 @@ function PieceVueBrute({ piece, faute, onSurvol, onSurvolFin, onClic, children }
     a.faute = lisser(a.faute, fauteCible.current, 4, dt)
     a.couleur.copy(MENTHE).lerp(ROSE, a.faute)
     const pulsation = 0.7 + 0.3 * Math.sin(t * 4)
-    for (const o of objets.traits) {
+    const traits = objets.traits
+    for (let i = 0; i < traits.length; i++) {
+      const o = traits[i]
       let op = o.trait.opacite * a.fondu
       if (o.trait.mode === 'avant') op *= 1 - w
       else if (o.trait.mode === 'apres') op *= w

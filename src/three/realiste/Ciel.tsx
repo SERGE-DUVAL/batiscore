@@ -23,7 +23,7 @@ interface Reglage {
 }
 
 /** Beau temps, sans effet climatique : rendus « normal » et « état de l'immeuble ». */
-export const AMBIANCE_NEUTRE = { cielHaut: '#5b97d1', cielBas: '#dbe9f4', lumiere: '#fff4e3', intensite: 2.2, brouillard: '#d6e4ef' }
+export const AMBIANCE_NEUTRE = { cielHaut: '#3f7fcc', cielBas: '#b5d5f2', lumiere: '#fff6e8', intensite: 2.3, brouillard: '#cfe1f1' }
 
 function ambianceDe(a: Ambiance) {
   return a === 'neutre' ? AMBIANCE_NEUTRE : AMBIANCES[a]
@@ -35,7 +35,7 @@ export const REGLAGES: Record<Ambiance, Reglage> = {
   froid: { soleil: [-16, 22, 30], ciel: '#e3eeff', hemi: 1.2, ambiante: 0.3, sol: '#f3f6fa', brouillard: [75, 290] },
   secheresse: { soleil: [16, 29, 22], ciel: '#fff0d6', hemi: 0.95, ambiante: 0.22, sol: '#d8bf91', brouillard: [85, 330] },
   orage: { soleil: [6, 30, 16], ciel: '#a9b8cf', hemi: 0.85, ambiante: 0.4, sol: '#5f6b64', brouillard: [50, 220] },
-  neutre: { soleil: [14, 30, 24], ciel: '#eaf2ff', hemi: 1.0, ambiante: 0.24, sol: '#b3b996', brouillard: [90, 340] },
+  neutre: { soleil: [14, 30, 24], ciel: '#eaf2ff', hemi: 1.0, ambiante: 0.26, sol: '#a9c08b', brouillard: [95, 360] },
 }
 
 interface CiblesCouleurs {

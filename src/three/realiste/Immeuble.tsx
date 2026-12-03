@@ -12,7 +12,7 @@ import type { Immeuble, Lot } from '../../types'
 import { COLONNE_EAU, HAUTEUR_ACROTERE, HAUTEUR_NIVEAU, LARGEUR_IMMEUBLE, LARGEUR_LOT, PROFONDEUR, hauteurImmeuble, positionLot } from '../contrat'
 import { DUREE_TRAVAUX, decale, lisse, rebond, sortieDouce, useLissage, useProgression, type Ambiance } from './outils'
 import { materiauRuissellement } from './shaders'
-import { textureBeton, textureFacade, textureIsolant, textureToit, textureToitAbime } from './textures'
+import { textureBeton, textureFacade, textureIsolant, textureToit } from './textures'
 
 const DEMI_L = LARGEUR_IMMEUBLE / 2
 const DEMI_P = PROFONDEUR / 2
@@ -381,7 +381,6 @@ export function Toiture({
   c1,
   c2,
   correctionEtancheite,
-  usure = 0,
 }: {
   b: Immeuble
   scenario: Ambiance
@@ -390,8 +389,6 @@ export function Toiture({
   c2: boolean
   /** Nouvelle étanchéité (c1 ou c2 réalisés) : les flaques se résorbent. */
   correctionEtancheite: boolean
-  /** Toit abîmé (rendu « état ») : bitume qui cloque et se fissure, flaques stagnantes (0–1). */
-  usure?: number
 }) {
   const H = hauteurImmeuble(b)
   const p1 = useProgression(c1 ? 1 : 0)
@@ -402,12 +399,7 @@ export function Toiture({
   const flaques = useRef<THREE.Group>(null)
   const ondulations = useRef<Array<THREE.Mesh | null>>([])
   const lueur = useLissage(scenario === 'canicule' && b.toit.sombre ? 0.45 + 0.28 * indice : 0, 2)
-  const pluie = scenario === 'orage'
-  const eau = useLissage(Math.max(pluie ? (0.8 + 0.18 * indice) * (correctionEtancheite ? 0.28 : 1) : 0, 0.5 * usure), 2)
-  const abime = useLissage(usure, 2)
-  const degats = useRef<THREE.Mesh>(null)
-  const matDegats = useRef<THREE.MeshStandardMaterial>(null)
-  const texDegats = useMemo(() => textureToitAbime(), [])
+  const eau = useLissage(scenario === 'orage' ? (0.8 + 0.18 * indice) * (correctionEtancheite ? 0.28 : 1) : 0, 2)
   const couleurs = useMemo(
     () => ({
       origine: new THREE.Color(b.toit.sombre ? '#4a4542' : b.toit.type === 'tuiles' ? '#a8654c' : '#c9ccce'),
@@ -455,9 +447,6 @@ export function Toiture({
       m.emissiveIntensity = lueur.current * (0.78 + 0.22 * Math.sin(t * 1.6)) * (1 - q2)
       m.roughness = 0.9 - 0.25 * q2
     }
-    const ab = abime.current * (1 - q2)
-    if (degats.current) degats.current.visible = ab > 0.01
-    if (matDegats.current) matDegats.current.opacity = Math.min(1, ab * 1.15)
     // flaques et ondulations de pluie
     const e = eau.current
     const f = flaques.current
@@ -476,7 +465,7 @@ export function Toiture({
     for (let i = 0; i < NB_ONDULATIONS; i++) {
       const o = ondulations.current[i]
       if (!o) continue
-      if (e < 0.05 || !pluie) {
+      if (e < 0.05) {
         o.visible = false
         continue
       }
@@ -510,11 +499,6 @@ export function Toiture({
         <mesh position={[0, 0.04, 0]} receiveShadow>
           <boxGeometry args={[largeurInt, 0.08, profondeurInt]} />
           <meshStandardMaterial ref={membrane} map={texToit} color={couleurs.origine} roughness={0.9} emissive="#ff4d14" emissiveIntensity={0} />
-        </mesh>
-        {/* toit abîmé (rendu « état ») */}
-        <mesh ref={degats} position={[0, 0.082, 0]} rotation-x={-Math.PI / 2} visible={false} receiveShadow>
-          <planeGeometry args={[largeurInt, profondeurInt]} />
-          <meshStandardMaterial ref={matDegats} map={texDegats} transparent opacity={0} depthWrite={false} roughness={0.95} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} />
         </mesh>
         {/* acrotère */}
         <mesh position={[0, h / 2, PROFONDEUR_EXT / 2 - e / 2]} material={matAcrotere} castShadow receiveShadow>
@@ -599,12 +583,11 @@ export function Toiture({
 // Colonne d'eau sur le pignon est : gelée en grand froid (glace, stalactites, pulsation), isolée avec c5
 // ---------------------------------------------------------------------------
 
-export function ColonneEau({ b, scenario, c5, rouille = 0 }: { b: Immeuble; scenario: Ambiance; c5: boolean; /** Rouille (rendu « état »), 0–1. */ rouille?: number }) {
+export function ColonneEau({ b, scenario, c5 }: { b: Immeuble; scenario: Ambiance; c5: boolean }) {
   const H = hauteurImmeuble(b)
   const exposee = !b.colonnesCalorifugees
   const p5 = useProgression(c5 ? 1 : 0)
   const gel = useLissage(scenario === 'froid' && exposee ? 1 : 0, 2.4)
-  const rouilleL = useLissage(rouille, 2)
   const tuyau = useRef<THREE.Mesh>(null)
   const matTuyau = useRef<THREE.MeshStandardMaterial>(null)
   const glace = useRef<THREE.Group>(null)
@@ -616,9 +599,6 @@ export function ColonneEau({ b, scenario, c5, rouille = 0 }: { b: Immeuble; scen
   const couleurs = useMemo(
     () => ({
       metal: new THREE.Color('#a3abb3'),
-      rouille: new THREE.Color('#8a4a25'),
-      collier: new THREE.Color('#6b7280'),
-      collierRouille: new THREE.Color('#5e3018'),
       glace: new THREE.Color('#cdeeff'),
       isole: new THREE.Color('#8d939a'),
       lueur: new THREE.Color('#4fb3ff'),
@@ -639,7 +619,6 @@ export function ColonneEau({ b, scenario, c5, rouille = 0 }: { b: Immeuble; scen
       }),
     [],
   )
-  const matCollier = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6b7280', roughness: 0.5, metalness: 0.5 }), [])
   const geoCable = useMemo(() => {
     const pts: THREE.Vector3[] = []
     const tours = Math.max(6, Math.round(longueur / 0.9))
@@ -679,16 +658,14 @@ export function ColonneEau({ b, scenario, c5, rouille = 0 }: { b: Immeuble; scen
     const r = THREE.MathUtils.lerp(COLONNE_EAU.rayon, COLONNE_EAU.rayonIsole, q5)
     if (tuyau.current) tuyau.current.scale.set(r, 1, r)
     const g = gel.current * (1 - q5)
-    const ro = rouilleL.current
     const m = matTuyau.current
     if (m) {
-      m.color.copy(couleurs.metal).lerp(couleurs.rouille, 0.85 * ro).lerp(couleurs.glace, g).lerp(couleurs.isole, q5)
+      m.color.copy(couleurs.metal).lerp(couleurs.glace, g).lerp(couleurs.isole, q5)
       m.emissive.copy(couleurs.lueur)
       m.emissiveIntensity = g * (0.35 + 0.3 * (0.5 + 0.5 * Math.sin(t * 3)))
-      m.roughness = 0.35 + 0.45 * q5 + 0.45 * ro * (1 - q5)
-      m.metalness = 0.55 * (1 - q5) * (1 - g) * (1 - 0.75 * ro)
+      m.roughness = 0.35 + 0.45 * q5
+      m.metalness = 0.55 * (1 - q5) * (1 - g)
     }
-    matCollier.color.copy(couleurs.collier).lerp(couleurs.collierRouille, ro)
     if (glace.current) glace.current.visible = g > 0.01
     matGlace.opacity = g * 0.88
     matGlace.emissiveIntensity = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 3))
@@ -714,11 +691,13 @@ export function ColonneEau({ b, scenario, c5, rouille = 0 }: { b: Immeuble; scen
       {/* colliers à chaque étage */}
       {Array.from({ length: b.niveaux + 1 }, (_, n) => (
         <group key={n} position={[0, n * HAUTEUR_NIVEAU + 2.6, 0]}>
-          <mesh material={matCollier}>
+          <mesh>
             <cylinderGeometry args={[0.22, 0.22, 0.09, 14]} />
+            <meshStandardMaterial color="#6b7280" roughness={0.5} metalness={0.5} />
           </mesh>
-          <mesh position={[-0.27, 0, 0]} material={matCollier}>
+          <mesh position={[-0.27, 0, 0]}>
             <boxGeometry args={[0.36, 0.06, 0.06]} />
+            <meshStandardMaterial color="#6b7280" roughness={0.5} metalness={0.5} />
           </mesh>
         </group>
       ))}

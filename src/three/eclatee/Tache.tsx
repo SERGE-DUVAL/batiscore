@@ -66,11 +66,11 @@ export function Tache({ zone, placement, compact, onOuvrir }: PropsTache) {
     u.uOpacite.value = a.fondu
     // Taille selon l'intensité ; sur une surface basse (façade d'un niveau), la tache s'étire en largeur
     const d = diametreTache(zone.rayon, k)
-    const [u0, u1, v0, v1] = placement.decoupe
+    const dc = placement.decoupe
     // Surface basse (un niveau de 3 m) : la tache s'allonge en largeur pour rester lisible
-    const basse = !placement.billboard && v1 - v0 < 4.5
-    const sx = placement.billboard ? d * 0.55 : Math.min(d * (basse ? 1.4 : 1), (u1 - u0) * 1.05)
-    const sy = placement.billboard ? d * 0.8 : Math.min(d, (v1 - v0) * 1.2)
+    const basse = !placement.billboard && dc[3] - dc[2] < 4.5
+    const sx = placement.billboard ? d * 0.55 : Math.min(d * (basse ? 1.4 : 1), (dc[1] - dc[0]) * 1.05)
+    const sy = placement.billboard ? d * 0.8 : Math.min(d, (dc[3] - dc[2]) * (basse ? 1.6 : 1.2))
     m.scale.set(sx, sy, 1)
     u.uTaille.value.set(sx, sy)
     if (placement.billboard) m.quaternion.copy(camera.quaternion)

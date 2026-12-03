@@ -43,7 +43,8 @@ export function useAnnees(initiale: number): Annees {
     let precedent = performance.now()
     let image = 0
     const pas = (t: number) => {
-      const dt = Math.min(0.1, Math.max(0, (t - precedent) / 1000))
+      // Basé sur le temps réel (même si la 3D ralentit les images), borné pour éviter un saut au retour sur l’onglet.
+      const dt = Math.min(0.25, Math.max(0, (t - precedent) / 1000))
       precedent = t
       courant = Math.min(ANNEE_MAX, courant + dt * VITESSE)
       setAnnee(quantifierAnnee(courant))

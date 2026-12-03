@@ -288,7 +288,7 @@ export function BarresPluie({ serie, moyenneSecheresse, moyenneAutres }: { serie
   const donnees = useMemo(() => [...serie].filter((s) => Number.isFinite(s.pluie_ete)).sort((a, b) => a.annee - b.annee), [serie])
   const etroit = largeur < 560
   const hauteur = etroit ? 210 : 240
-  const m = { g: 36, d: etroit ? 8 : 150, h: 14, b: 24 }
+  const m = { g: 36, d: etroit ? 8 : 132, h: 14, b: 24 }
   if (donnees.length === 0) return null
   const a0 = donnees[0].annee
   const a1 = donnees[donnees.length - 1].annee
@@ -375,7 +375,7 @@ export function BarresPluie({ serie, moyenneSecheresse, moyenneAutres }: { serie
             />
           ))}
           {ligneMoyenne(moyenneAutres, COULEURS.texte3, 'autres années', (moyenneAutres ?? 0) >= (moyenneSecheresse ?? 0))}
-          {ligneMoyenne(moyenneSecheresse, COULEURS.secheresse, 'années de sécheresse', (moyenneSecheresse ?? 0) > (moyenneAutres ?? 0))}
+          {ligneMoyenne(moyenneSecheresse, COULEURS.secheresse, 'sécheresses', (moyenneSecheresse ?? 0) > (moyenneAutres ?? 0))}
           {dActif && <rect x={x(dActif.annee) - pas / 2} y={m.h} width={pas} height={hauteur - m.b - m.h} fill={COULEURS.encre} fillOpacity={0.05} pointerEvents="none" />}
         </svg>
         {dActif && (

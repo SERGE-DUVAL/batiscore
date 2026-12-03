@@ -1035,10 +1035,15 @@ export function placerZone(z: ZoneTurbulence, pieces: Piece[], b: Immeuble): Pla
   }
   const e = 0.04
   // Marges : le cœur de la tache reste sur sa surface ; sur une surface basse (un niveau), elle est centrée en hauteur
-  const marge = (min: number, max: number) => Math.min(Math.max(m, (max - min) / 2 - 0.1), z.rayon * 1.1)
-  const centrerY = (v: number) => (y1 - y0 <= 4 ? (y0 + y1) / 2 : borne(v, y0 + marge(y0, y1), y1 - marge(y0, y1)))
+  // (sur une face basse, la tache s'étire en largeur : on l'éloigne davantage des bords pour qu'elle reste entière)
+  const basse = y1 - y0 <= 4
+  const marge = (min: number, max: number, k = 1.1) => Math.min(Math.max(m, (max - min) / 2 - 0.1), z.rayon * k)
+  const centrerY = (v: number) => (basse ? (y0 + y1) / 2 : borne(v, y0 + marge(y0, y1), y1 - marge(y0, y1)))
   const bx = (v: number) => borne(v, x0 + marge(x0, x1), x1 - marge(x0, x1))
   const bz = (v: number) => borne(v, z0 + marge(z0, z1), z1 - marge(z0, z1))
+  const kV = basse ? 1.6 : 1.1
+  const bxV = (v: number) => borne(v, x0 + marge(x0, x1, kV), x1 - marge(x0, x1, kV))
+  const bzV = (v: number) => borne(v, z0 + marge(z0, z1, kV), z1 - marge(z0, z1, kV))
   switch (z.face) {
     case 'dessus': {
       px = bx(px)
@@ -1052,23 +1057,23 @@ export function placerZone(z: ZoneTurbulence, pieces: Piece[], b: Immeuble): Pla
       return { cle, position: [px, y0 - e, pz], rotation: [Math.PI / 2, 0, 0], decoupe: [x0 - px, x1 - px, z0 - pz, z1 - pz], billboard: false }
     }
     case 'nord': {
-      px = bx(px)
+      px = bxV(px)
       py = centrerY(py)
       return { cle, position: [px, py, z0 - e], rotation: [0, Math.PI, 0], decoupe: [-(x1 - px), -(x0 - px), y0 - py, y1 - py], billboard: false }
     }
     case 'est': {
-      pz = bz(pz)
+      pz = bzV(pz)
       py = centrerY(py)
       return { cle, position: [x1 + e, py, pz], rotation: [0, Math.PI / 2, 0], decoupe: [-(z1 - pz), -(z0 - pz), y0 - py, y1 - py], billboard: false }
     }
     case 'ouest': {
-      pz = bz(pz)
+      pz = bzV(pz)
       py = centrerY(py)
       return { cle, position: [x0 - e, py, pz], rotation: [0, -Math.PI / 2, 0], decoupe: [z0 - pz, z1 - pz, y0 - py, y1 - py], billboard: false }
     }
     default: {
       // sud
-      px = bx(px)
+      px = bxV(px)
       py = centrerY(py)
       return { cle, position: [px, py, z1 + e], rotation: [0, 0, 0], decoupe: [x0 - px, x1 - px, y0 - py, y1 - py], billboard: false }
     }
@@ -1084,7 +1089,9 @@ export function boiteScene(pieces: Piece[], e: number, cible: Boite): Boite {
   let b1 = -Infinity
   let b2 = -Infinity
   for (const p of pieces) {
-    const [dx, dy, dz] = p.decalage
+    const dx = p.decalage[0]
+    const dy = p.decalage[1]
+    const dz = p.decalage[2]
     const bx = p.boite
     a0 = Math.min(a0, bx[0] + dx * e)
     a1 = Math.min(a1, bx[1] + dy * e)

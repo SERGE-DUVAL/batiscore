@@ -202,7 +202,7 @@ export default {
       },
       animation: {
         pulsation: 'pulsation 1.6s ease-in-out infinite',
-        apparition: 'apparition 0.35s ease-out both',
+        apparition: 'apparition 0.35s ease-out backwards',
         onde: 'onde 1.8s ease-out infinite',
       },
     },

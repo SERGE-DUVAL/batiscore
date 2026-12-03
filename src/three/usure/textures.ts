@@ -64,25 +64,32 @@ function bruitValeur(taille: number, periode: number, graine: number): Float32Ar
   const r = alea(graine)
   const reseau = new Float32Array(periode * periode)
   for (let i = 0; i < reseau.length; i++) reseau[i] = r()
-  const res = new Float32Array(taille * taille)
+  // indices et poids précalculés par colonne (identiques pour toutes les lignes)
   const k = periode / taille
+  const c0 = new Int32Array(taille)
+  const c1 = new Int32Array(taille)
+  const poids = new Float32Array(taille)
+  for (let x = 0; x < taille; x++) {
+    const f = x * k
+    const i = Math.floor(f)
+    c0[x] = i % periode
+    c1[x] = (i + 1) % periode
+    poids[x] = quintique(f - i)
+  }
+  const res = new Float32Array(taille * taille)
   for (let y = 0; y < taille; y++) {
-    const fy = y * k
-    const iy = Math.floor(fy)
-    const sy = quintique(fy - iy)
-    const l0 = (iy % periode) * periode
-    const l1 = ((iy + 1) % periode) * periode
+    const l0 = c0[y] * periode
+    const l1 = c1[y] * periode
+    const sy = poids[y]
+    const o = y * taille
     for (let x = 0; x < taille; x++) {
-      const fx = x * k
-      const ix = Math.floor(fx)
-      const sx = quintique(fx - ix)
-      const c0 = ix % periode
-      const c1 = (ix + 1) % periode
-      const a = reseau[l0 + c0]
-      const b = reseau[l0 + c1]
-      const c = reseau[l1 + c0]
-      const d = reseau[l1 + c1]
-      res[y * taille + x] = a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
+      const sx = poids[x]
+      const a = reseau[l0 + c0[x]]
+      const b = reseau[l0 + c1[x]]
+      const c = reseau[l1 + c0[x]]
+      const d = reseau[l1 + c1[x]]
+      const h = a + (b - a) * sx
+      res[o + x] = h + (c + (d - c) * sx - h) * sy
     }
   }
   return res
@@ -105,14 +112,34 @@ function fbm(taille: number, periode: number, octaves: number, graine: number): 
   return res
 }
 
-/** Égalisation d'histogramme : valeurs uniformément réparties sur [0, 1] (seuils prévisibles dans le shader). */
+/**
+ * Égalisation d'histogramme : valeurs uniformément réparties sur [0, 1] (seuils prévisibles dans le shader).
+ * Fonction de répartition linéaire par morceaux sur 4096 classes : O(n), sans tri.
+ */
 function egaliser(v: Float32Array): Float32Array {
   const n = v.length
-  const ordre = new Uint32Array(n)
-  for (let i = 0; i < n; i++) ordre[i] = i
-  ordre.sort((a, b) => v[a] - v[b])
+  let min = Infinity
+  let max = -Infinity
+  for (let i = 0; i < n; i++) {
+    if (v[i] < min) min = v[i]
+    if (v[i] > max) max = v[i]
+  }
+  const classes = 4096
+  const k = (classes - 1e-3) / (max - min || 1)
+  const effectifs = new Uint32Array(classes)
+  for (let i = 0; i < n; i++) effectifs[Math.floor((v[i] - min) * k)]++
+  const debut = new Float32Array(classes)
+  let cumul = 0
+  for (let c = 0; c < classes; c++) {
+    debut[c] = cumul / n
+    cumul += effectifs[c]
+  }
   const res = new Float32Array(n)
-  for (let rang = 0; rang < n; rang++) res[ordre[rang]] = rang / (n - 1)
+  for (let i = 0; i < n; i++) {
+    const x = (v[i] - min) * k
+    const c = Math.floor(x)
+    res[i] = debut[c] + (x - c) * (effectifs[c] / n)
+  }
   return res
 }
 
@@ -415,8 +442,12 @@ function fissuresAtlas(p: ParamsAtlas, r: () => number): Trace[] {
   const F = COTES.fenetre
   const ajouter = (tr: Trace) => {
     res.push(tr)
-    if (tr.pts.length > 8 && r() < 0.75) {
-      const b = branche(r, tr, Math.atan2(1, (r() < 0.5 ? -1 : 1) * (0.6 + r())), 0.25 + r() * 0.35, 0.12)
+    if (tr.pts.length > 8 && r() < 0.7) {
+      // la ramification garde le cap de la fissure mère (±25 à 50°)
+      const [xa, ya] = tr.pts[0]
+      const [xb, yb] = tr.pts[tr.pts.length - 1]
+      const cap = Math.atan2(yb - ya, xb - xa) + (r() < 0.5 ? -1 : 1) * (0.45 + r() * 0.4)
+      const b = branche(r, tr, cap, 0.2 + r() * 0.3, 0.12)
       if (b) res.push(b)
     }
   }
@@ -427,16 +458,16 @@ function fissuresAtlas(p: ParamsAtlas, r: () => number): Trace[] {
   //    Sur les façades à fenêtres, elles montent vers l'appui de la première fenêtre ; sur les pignons, plus haut.
   const angles: Array<{ s: number; sens: number; t0: number; hauteur: number; largeur: number }> = se
     ? [
-        { s: 12.17, sens: 1, t0: 0, hauteur: 2.45, largeur: 0.085 },
-        { s: 11.84, sens: -1, t0: 0.04, hauteur: 0.5, largeur: 0.07 },
-        { s: 0.16, sens: 1, t0: 0.12, hauteur: 0.46, largeur: 0.065 },
-        { s: 20.83, sens: -1, t0: 0.26, hauteur: 2.2, largeur: 0.065 },
+        { s: 12.17, sens: 1, t0: 0, hauteur: 2.45, largeur: 0.05 },
+        { s: 11.84, sens: -1, t0: 0.04, hauteur: 0.5, largeur: 0.042 },
+        { s: 0.16, sens: 1, t0: 0.12, hauteur: 0.46, largeur: 0.04 },
+        { s: 20.83, sens: -1, t0: 0.26, hauteur: 2.2, largeur: 0.04 },
       ]
     : [
-        { s: 20.83, sens: -1, t0: 0.02, hauteur: 2.45, largeur: 0.08 },
-        { s: 12.17, sens: 1, t0: 0.28, hauteur: 1.8, largeur: 0.06 },
-        { s: 11.84, sens: -1, t0: 0.2, hauteur: 0.46, largeur: 0.06 },
-        { s: 0.16, sens: 1, t0: 0.3, hauteur: 0.46, largeur: 0.06 },
+        { s: 20.83, sens: -1, t0: 0.02, hauteur: 2.45, largeur: 0.048 },
+        { s: 12.17, sens: 1, t0: 0.28, hauteur: 1.8, largeur: 0.036 },
+        { s: 11.84, sens: -1, t0: 0.2, hauteur: 0.46, largeur: 0.036 },
+        { s: 0.16, sens: 1, t0: 0.3, hauteur: 0.46, largeur: 0.036 },
       ]
   for (const a of angles) {
     const tr: Trace = { pts: naturel(r, escalier(r, a.s, pied, a.sens, a.hauteur)), t0: a.t0 + decalage, t1: a.t0 + decalage + 0.42, largeur: a.largeur }
@@ -459,7 +490,7 @@ function fissuresAtlas(p: ParamsAtlas, r: () => number): Trace[] {
     const s0 = se ? 11.75 : 20.7
     const pts: Point[] = []
     for (let i = 0; i <= 18; i++) pts.push([s0 - i * (se ? 0.17 : 0.2), pied + 0.08 + (r() - 0.5) * 0.05 + i * 0.004])
-    res.push({ pts: naturel(r, pts, 0.25), t0: 0.34 + decalage, t1: 0.7 + decalage, largeur: 0.045 })
+    res.push({ pts: naturel(r, pts, 0.25), t0: 0.34 + decalage, t1: 0.7 + decalage, largeur: 0.028 })
   }
 
   // 3. Fissures en biais aux coins des fenêtres : d'abord les étages bas et les fenêtres proches des angles.
@@ -481,20 +512,20 @@ function fissuresAtlas(p: ParamsAtlas, r: () => number): Trace[] {
     const yLinteau = f.y + F.demiH + 0.01
     const bas = Math.max(0.25, yAppui - Math.max(f.etage === 0 ? pied : base, 0) + 0.05)
     // a. sous l'appui, côté angle : vers le bas et vers l'angle
-    ajouter({ pts: naturel(r, biais(r, f.s + vers * (F.demiAppui - 0.05), yAppui, vers > 0 ? -0.95 : -2.19, bas * (0.9 + r() * 0.5))), t0: t, t1: t + 0.24, largeur: 0.06 })
+    ajouter({ pts: naturel(r, biais(r, f.s + vers * (F.demiAppui - 0.05), yAppui, vers > 0 ? -0.95 : -2.19, bas * (0.9 + r() * 0.5))), t0: t, t1: t + 0.24, largeur: 0.036 })
     // b. au-dessus du linteau, côté opposé : vers le haut
-    ajouter({ pts: naturel(r, biais(r, f.s - vers * F.demiL, yLinteau, vers > 0 ? 2.05 : 1.09, (plafond - yLinteau) * (1.1 + r() * 0.4))), t0: t + 0.07, t1: t + 0.3, largeur: 0.055 })
+    ajouter({ pts: naturel(r, biais(r, f.s - vers * F.demiL, yLinteau, vers > 0 ? 2.05 : 1.09, (plafond - yLinteau) * (1.1 + r() * 0.4))), t0: t + 0.07, t1: t + 0.3, largeur: 0.034 })
     // c. plus tard : l'autre coin haut, puis l'autre coin bas
     if (r() < 0.8)
-      ajouter({ pts: naturel(r, biais(r, f.s + vers * F.demiL, yLinteau, vers > 0 ? 1.02 : 2.12, (plafond - yLinteau) * (1 + r() * 0.5))), t0: t + 0.2, t1: t + 0.42, largeur: 0.045 })
+      ajouter({ pts: naturel(r, biais(r, f.s + vers * F.demiL, yLinteau, vers > 0 ? 1.02 : 2.12, (plafond - yLinteau) * (1 + r() * 0.5))), t0: t + 0.2, t1: t + 0.42, largeur: 0.028 })
     if (r() < 0.6)
-      ajouter({ pts: naturel(r, biais(r, f.s - vers * (F.demiAppui - 0.05), yAppui, vers > 0 ? -2.25 : -0.89, bas * (0.7 + r() * 0.5))), t0: t + 0.3, t1: t + 0.5, largeur: 0.04 })
+      ajouter({ pts: naturel(r, biais(r, f.s - vers * (F.demiAppui - 0.05), yAppui, vers > 0 ? -2.25 : -0.89, bas * (0.7 + r() * 0.5))), t0: t + 0.3, t1: t + 0.5, largeur: 0.025 })
   })
 
   // 4. Au-dessus de la porte d'entrée (linteau), côté façade sud.
   if (p.porte) {
     const yL = COTES.socle + p.porte.hauteur + 0.06
-    ajouter({ pts: naturel(r, biais(r, p.porte.s + p.porte.largeur / 2 + 0.05, yL, 0.95, 0.35)), t0: 0.4, t1: 0.65, largeur: 0.05 })
+    ajouter({ pts: naturel(r, biais(r, p.porte.s + p.porte.largeur / 2 + 0.05, yL, 0.95, 0.35)), t0: 0.4, t1: 0.65, largeur: 0.032 })
   }
 
   // 5. Fines fissures éparses sur les pignons et en bas des façades (niveaux élevés seulement).
@@ -504,7 +535,7 @@ function fissuresAtlas(p: ParamsAtlas, r: () => number): Trace[] {
     const y = pied + 0.2 + r() * (surPignon ? 4.6 : 2.2)
     if (!surPignon && p.fenetres.some((f) => Math.abs(f.s - s) < F.demiL + 0.15 && Math.abs(f.y - y) < F.demiH + 0.2)) continue
     const angle = (r() < 0.5 ? 1 : -1) * (0.9 + r() * 0.5) + (r() < 0.5 ? 0 : Math.PI)
-    res.push({ pts: naturel(r, biais(r, s, y, angle, 0.35 + r() * 0.6)), t0: 0.55 + r() * 0.3, t1: 0.95, largeur: 0.035 })
+    res.push({ pts: naturel(r, biais(r, s, y, angle, 0.35 + r() * 0.6)), t0: 0.55 + r() * 0.3, t1: 0.95, largeur: 0.022 })
   }
   return res
 }
@@ -651,7 +682,7 @@ export function atlasFacades(p: ParamsAtlas): AtlasFacades {
 }
 
 // ---------------------------------------------------------------------------
-// Toit-terrasse : faïençage (R), cloques (G), rustines (B), traces de flaques (A)
+// Toit-terrasse : cloques (G), rustines (B), traces de flaques (A) ; le faïençage est calculé dans le shader
 // ---------------------------------------------------------------------------
 
 /** Emprise du revêtement du toit (intérieur de l'acrotère). */
@@ -667,7 +698,7 @@ function surObstacle(x: number, z: number, marge: number): boolean {
   return OBSTACLES_TOIT.some(([x0, z0, x1, z1]) => x > x0 - marge && x < x1 + marge && z > z0 - marge && z < z1 + marge)
 }
 
-export function textureToitUsure(ppm = 64): THREE.DataTexture {
+export function textureToitUsure(ppm = 40): THREE.DataTexture {
   return enCache(`toit:${ppm}`, () => {
     const lx = TOIT.demiX * 2
     const lz = TOIT.demiZ * 2
@@ -699,202 +730,70 @@ export function textureToitUsure(ppm = 64): THREE.DataTexture {
       { x: 4.2, z: -0.6, rx: 0.8, rz: 0.6, t: 0.45 },
       { x: -1.2, z: -0.4, rx: 0.7, rz: 0.45, t: 0.55 },
     ]
-    // grands polygones (fissures principales) et faïençage fin, déformés par un bruit
     const deformation = fbm(128, 4, 3, 55)
-    const zones = fbm(128, 3, 3, 56)
-    const echGros = 1.9
-    const echFin = 0.42
-    const rg = alea(77)
-    const rf = alea(78)
-    const nxg = Math.ceil(lx / echGros) + 2
-    const nzg = Math.ceil(lz / echGros) + 2
-    const sg = new Float32Array(nxg * nzg * 2)
-    for (let i = 0; i < nxg * nzg; i++) {
-      sg[i * 2] = 0.15 + rg() * 0.7
-      sg[i * 2 + 1] = 0.15 + rg() * 0.7
-    }
-    const nxf = Math.ceil(lx / echFin) + 2
-    const nzf = Math.ceil(lz / echFin) + 2
-    const sf = new Float32Array(nxf * nzf * 2)
-    for (let i = 0; i < nxf * nzf; i++) {
-      sf[i * 2] = 0.1 + rf() * 0.8
-      sf[i * 2 + 1] = 0.1 + rf() * 0.8
-    }
-    const bord = (x: number, z: number, ech: number, nx: number, nz: number, s: Float32Array) => {
-      const fx = x / ech
-      const fz = z / ech
-      const cx = Math.floor(fx)
-      const cz = Math.floor(fz)
-      let d1 = 9
-      let d2 = 9
-      for (let j = -1; j <= 1; j++) {
-        for (let i = -1; i <= 1; i++) {
-          const gx = cx + i
-          const gz = cz + j
-          if (gx < 0 || gz < 0 || gx >= nx || gz >= nz) continue
-          const k = (gz * nx + gx) * 2
-          const dx = gx + s[k] - fx
-          const dz = gz + s[k + 1] - fz
-          const d = Math.sqrt(dx * dx + dz * dz)
-          if (d < d1) {
-            d2 = d1
-            d1 = d
-          } else if (d < d2) d2 = d
-        }
-      }
-      return ((d2 - d1) / 2) * ech
-    }
     const echantillon = (v: Float32Array, x: number, z: number) => {
       const u = ((((x / 6) % 1) + 1) % 1) * 128
       const w = ((((z / 6) % 1) + 1) % 1) * 128
       return v[(Math.floor(w) % 128) * 128 + (Math.floor(u) % 128)]
     }
-    const donnees = new Uint8Array(L * Hh * 4)
-    for (let j = 0; j < Hh; j++) {
-      const z = -TOIT.demiZ + ((j + 0.5) / Hh) * lz
-      for (let i = 0; i < L; i++) {
-        const x = -TOIT.demiX + ((i + 0.5) / L) * lx
-        const dfx = (echantillon(deformation, x, z) - 0.5) * 0.5
-        const dfz = (echantillon(deformation, z + 3.1, x - 1.7) - 0.5) * 0.5
-        const xx = x + TOIT.demiX + 1 + dfx
-        const zz = z + TOIT.demiZ + 1 + dfz
-        // R : fissures (grandes mailles d'abord, puis faïençage par zones)
-        const eg = bord(xx, zz, echGros, nxg, nzg, sg)
-        const ef = bord(xx, zz, echFin, nxf, nzf, sf)
-        const zone = echantillon(zones, x * 0.7, z * 0.7)
-        const tg = 0.12 + 0.35 * zone
-        const tf = 0.35 + 0.5 * (1 - zone)
-        const champG = Math.max(0, 1 - eg / 0.05) * (1 - tg)
-        const champF = Math.max(0, 1 - ef / 0.03) * (1 - tf)
-        const R = Math.max(champG, champF)
-        // G : cloques (dôme dont le rayon visible grandit avec le niveau)
-        let G = 0
-        for (const c of cloques) {
-          const dx = (x - c.x) / c.rx
-          const dz = (z - c.z) / c.rz
-          const d2 = dx * dx + dz * dz
-          if (d2 < 1) G = Math.max(G, (1 - c.t) * (1 - d2))
-        }
-        // B : rustines (rectangle légèrement tourné, bord net)
-        let B = 0
-        for (const p of rustines) {
-          const ca = Math.cos(p.a)
-          const sa = Math.sin(p.a)
-          const lx2 = (x - p.x) * ca + (z - p.z) * sa
-          const lz2 = -(x - p.x) * sa + (z - p.z) * ca
-          const m = Math.min(p.dx - Math.abs(lx2), p.dz - Math.abs(lz2))
-          if (m > 0) B = Math.max(B, (1 - p.t) * (0.55 + 0.45 * Math.min(1, m / 0.06)))
-        }
-        // A : flaques (auréoles qui s'étendent)
-        let A = 0
-        for (const f of flaques) {
-          const bruitBord = (echantillon(deformation, x * 1.7, z * 1.7) - 0.5) * 0.5
-          const dx = (x - f.x) / f.rx
-          const dz = (z - f.z) / f.rz
-          const d = Math.sqrt(dx * dx + dz * dz) + bruitBord
-          if (d < 1) A = Math.max(A, (1 - f.t) * (1 - d))
-        }
-        const k = (j * L + i) * 4
-        donnees[k] = octet(R)
-        donnees[k + 1] = octet(G)
-        donnees[k + 2] = octet(B)
-        donnees[k + 3] = octet(A)
+    // Chaque forme ne parcourt que les pixels de son rectangle englobant (quelques dizaines de milliers en tout).
+    const G = new Float32Array(L * Hh)
+    const B = new Float32Array(L * Hh)
+    const A = new Float32Array(L * Hh)
+    const parcourir = (cx: number, cz: number, ex: number, ez: number, f: (x: number, z: number, k: number) => void) => {
+      const i0 = Math.max(0, Math.floor(((cx - ex + TOIT.demiX) / lx) * L))
+      const i1 = Math.min(L - 1, Math.ceil(((cx + ex + TOIT.demiX) / lx) * L))
+      const j0 = Math.max(0, Math.floor(((cz - ez + TOIT.demiZ) / lz) * Hh))
+      const j1 = Math.min(Hh - 1, Math.ceil(((cz + ez + TOIT.demiZ) / lz) * Hh))
+      for (let j = j0; j <= j1; j++) {
+        const z = -TOIT.demiZ + ((j + 0.5) / Hh) * lz
+        for (let i = i0; i <= i1; i++) f(-TOIT.demiX + ((i + 0.5) / L) * lx, z, j * L + i)
       }
+    }
+    // G : cloques (dôme dont le rayon visible grandit avec le niveau)
+    for (const c of cloques) {
+      parcourir(c.x, c.z, c.rx, c.rz, (x, z, k) => {
+        const dx = (x - c.x) / c.rx
+        const dz = (z - c.z) / c.rz
+        const d2 = dx * dx + dz * dz
+        if (d2 < 1) G[k] = Math.max(G[k], (1 - c.t) * (1 - d2))
+      })
+    }
+    // B : rustines (rectangle légèrement tourné ; bord adouci sur 3 cm pour un contour sans escalier)
+    for (const p of rustines) {
+      const ca = Math.cos(p.a)
+      const sa = Math.sin(p.a)
+      const e = p.dx + p.dz
+      parcourir(p.x, p.z, e, e, (x, z, k) => {
+        const lx2 = (x - p.x) * ca + (z - p.z) * sa
+        const lz2 = -(x - p.x) * sa + (z - p.z) * ca
+        const m = Math.min(p.dx - Math.abs(lx2), p.dz - Math.abs(lz2))
+        if (m > 0) B[k] = Math.max(B[k], (1 - p.t) * Math.min(1, m / 0.03))
+      })
+    }
+    // A : flaques (auréoles qui s'étendent, bord irrégulier)
+    for (const f of flaques) {
+      parcourir(f.x, f.z, f.rx * 1.3, f.rz * 1.3, (x, z, k) => {
+        const dx = (x - f.x) / f.rx
+        const dz = (z - f.z) / f.rz
+        const d = Math.sqrt(dx * dx + dz * dz) + (echantillon(deformation, x * 1.7, z * 1.7) - 0.5) * 0.5
+        if (d < 1) A[k] = Math.max(A[k], (1 - f.t) * (1 - d))
+      })
+    }
+    // R : libre (le réseau de fissures est calculé dans le shader)
+    const donnees = new Uint8Array(L * Hh * 4)
+    for (let k = 0; k < L * Hh; k++) {
+      donnees[k * 4 + 1] = octet(G[k])
+      donnees[k * 4 + 2] = octet(B[k])
+      donnees[k * 4 + 3] = octet(A[k])
     }
     return texturePixels(donnees, L, Hh, false)
   })
 }
 
 // ---------------------------------------------------------------------------
-// Sol craquelé autour de l'immeuble : fissures (R), teinte des plaques (G), seuil d'apparition (B), fissures fines (A)
+// Sol craquelé autour de l'immeuble : calculé dans le shader (materiauSol), aucune texture.
 // ---------------------------------------------------------------------------
 
-/** Emprise de la texture du sol (m), centrée sur l'immeuble. */
+/** Emprise de la couche de sol (m), centrée sur l'immeuble (le parvis et la cour, plus hauts, la cachent). */
 export const SOL = { demiX: DEMI_L + 8.5, demiZ: DEMI_P + 8.5 }
-
-export function textureSolUsure(ppm = 28): THREE.DataTexture {
-  return enCache(`sol:${ppm}`, () => {
-    const lx = SOL.demiX * 2
-    const lz = SOL.demiZ * 2
-    const L = Math.ceil(lx * ppm)
-    const Hh = Math.ceil(lz * ppm)
-    const deformation = fbm(128, 4, 3, 61)
-    const echantillon = (x: number, z: number) => {
-      const u = ((((x / 9) % 1) + 1) % 1) * 128
-      const w = ((((z / 9) % 1) + 1) % 1) * 128
-      return deformation[(Math.floor(w) % 128) * 128 + (Math.floor(u) % 128)]
-    }
-    const grille = (ech: number, graine: number) => {
-      const nx = Math.ceil(lx / ech) + 2
-      const nz = Math.ceil(lz / ech) + 2
-      const r = alea(graine)
-      const s = new Float32Array(nx * nz * 3)
-      for (let i = 0; i < nx * nz; i++) {
-        s[i * 3] = 0.1 + r() * 0.8
-        s[i * 3 + 1] = 0.1 + r() * 0.8
-        s[i * 3 + 2] = r()
-      }
-      return { ech, nx, nz, s }
-    }
-    const gros = grille(1.15, 71)
-    const fin = grille(0.5, 72)
-    const res = { d1: 0, d2: 0, id: 0 }
-    const voronoi = (x: number, z: number, g: { ech: number; nx: number; nz: number; s: Float32Array }) => {
-      const fx = x / g.ech
-      const fz = z / g.ech
-      const cx = Math.floor(fx)
-      const cz = Math.floor(fz)
-      res.d1 = 9
-      res.d2 = 9
-      res.id = 0
-      for (let j = -1; j <= 1; j++) {
-        for (let i = -1; i <= 1; i++) {
-          const gx = cx + i
-          const gz = cz + j
-          if (gx < 0 || gz < 0 || gx >= g.nx || gz >= g.nz) continue
-          const k = (gz * g.nx + gx) * 3
-          const dx = gx + g.s[k] - fx
-          const dz = gz + g.s[k + 1] - fz
-          const d = Math.sqrt(dx * dx + dz * dz)
-          if (d < res.d1) {
-            res.d2 = res.d1
-            res.d1 = d
-            res.id = k
-          } else if (d < res.d2) res.d2 = d
-        }
-      }
-    }
-    const donnees = new Uint8Array(L * Hh * 4)
-    for (let j = 0; j < Hh; j++) {
-      const z = -SOL.demiZ + ((j + 0.5) / Hh) * lz
-      for (let i = 0; i < L; i++) {
-        const x = -SOL.demiX + ((i + 0.5) / L) * lx
-        const xx = x + SOL.demiX + 1 + (echantillon(x, z) - 0.5) * 0.7
-        const zz = z + SOL.demiZ + 1 + (echantillon(z + 4.3, x - 2.9) - 0.5) * 0.7
-        voronoi(xx, zz, gros)
-        const eGros = ((res.d2 - res.d1) / 2) * gros.ech
-        const k = res.id
-        // centre de la cellule, en coordonnées de la scène, pour le seuil d'apparition
-        const sx = ((Math.floor(k / 3) % gros.nx) + gros.s[k]) * gros.ech - SOL.demiX - 1
-        const sz = (Math.floor(k / 3 / gros.nx) + gros.s[k + 1]) * gros.ech - SOL.demiZ - 1
-        const qx = Math.max(Math.abs(sx) - DEMI_L, 0)
-        const qz = Math.max(Math.abs(sz) - DEMI_P, 0)
-        const distance = Math.hypot(qx, qz)
-        const hasard = gros.s[k + 2]
-        const seuil = Math.max(0.02, Math.min(0.98, (distance - 1.2) / 6.2 + (hasard - 0.5) * 0.16))
-        const teinte = 0.25 + hasard * 0.5 + Math.max(0, 1 - eGros / 0.16) * 0.3
-        const R = Math.max(0, 1 - eGros / 0.075)
-        voronoi(xx * 1.03 + 0.37, zz * 1.03 - 0.21, fin)
-        const eFin = ((res.d2 - res.d1) / 2) * fin.ech
-        const garde = fin.s[res.id + 2] < 0.55 ? 1 : 0
-        const A = Math.max(0, 1 - eFin / 0.045) * garde
-        const o = (j * L + i) * 4
-        donnees[o] = octet(R)
-        donnees[o + 1] = octet(Math.min(1, teinte))
-        donnees[o + 2] = octet(seuil)
-        donnees[o + 3] = octet(A)
-      }
-    }
-    return texturePixels(donnees, L, Hh, false)
-  })
-}

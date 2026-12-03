@@ -18,7 +18,6 @@ import Diagnostic from './pages/Diagnostic'
 import Donnees from './pages/Donnees'
 import Financement from './pages/Financement'
 import Fissures from './pages/Fissures'
-import Jumeau from './pages/Jumeau'
 import JumeauInteractif from './pages/JumeauInteractif'
 import KitAG from './pages/KitAG'
 import Locataires from './pages/Locataires'
@@ -32,7 +31,8 @@ const PAGES: Record<Route, ComponentType> = {
   accueil: Accueil,
   chargement: Chargement,
   diagnostic: Diagnostic,
-  jumeau: Jumeau,
+  // Jumeau interactif (immeuble propre → clic → plan technique, barre des années, état de l'immeuble)
+  jumeau: JumeauInteractif,
   'jumeau-interactif': JumeauInteractif,
   plan: Plan,
   convaincre: Convaincre,

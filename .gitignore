@@ -1,0 +1,33 @@
+# Dépendances et sorties de build
+node_modules
+dist
+dist-ssr
+*.local
+*.tsbuildinfo
+
+# Secrets : ne jamais pousser de clé (cahier des charges § 12)
+.env
+.env.*
+!.env.example
+
+# Vercel
+.vercel
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Données brutes du datamining : trop lourdes pour git, régénérées par `npm run datamining`
+datamining/raw/*
+!datamining/raw/.gitkeep
+
+# Divers
+~$*
+.DS_Store
+Thumbs.db
+*.log
+.idea
+.vscode/*
+!.vscode/extensions.json

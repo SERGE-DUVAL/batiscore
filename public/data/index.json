@@ -1,0 +1,43 @@
+{
+ "genere_le": "2026-12-03T05:37:22+00:00",
+ "adresses": [
+  {
+   "id": "lilas",
+   "adresse": "12 rue des Lilas, 93100 Montreuil",
+   "date_extraction": "2026-12-03",
+   "figures": [
+    "01_tendance_chaleur.png",
+    "02_tendance_gel.png",
+    "03_coude_silhouette.png",
+    "04_clusters_jumeaux.png",
+    "05_classement_vulnerabilite.png",
+    "06_catnat_secheresse.png",
+    "07_prix_valeur_verte.png"
+   ]
+  },
+  {
+   "id": "jaures",
+   "adresse": "45 avenue Jean Jaurès, 92140 Clamart",
+   "date_extraction": "2026-12-03",
+   "figures": []
+  },
+  {
+   "id": "parc",
+   "adresse": "8 rue du Parc, 78000 Versailles",
+   "date_extraction": "2026-12-03",
+   "figures": []
+  }
+ ],
+ "figures_communes": [
+  "08_comparaison_adresses.png"
+ ],
+ "modeles_cmip6": [
+  "CMCC_CM2_VHR4",
+  "FGOALS_f3_H",
+  "HiRAM_SIT_HR",
+  "MRI_AGCM3_2_S",
+  "EC_Earth3P_HR",
+  "MPI_ESM1_2_XR",
+  "NICAM16_8S"
+ ]
+}

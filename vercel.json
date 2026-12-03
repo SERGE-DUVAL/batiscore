@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/fissure.ts": { "maxDuration": 30 },
+    "api/rediger.ts": { "maxDuration": 30 },
+    "api/climat.ts": { "maxDuration": 20 },
+    "api/dvf.ts": { "maxDuration": 20 },
+    "api/georisques.ts": { "maxDuration": 20 }
+  }
+}

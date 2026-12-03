@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-slate-50 font-sans text-slate-800 antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection {
+    @apply bg-teal-200 text-teal-950;
+  }
+}
+
+@layer components {
+  /* Curseurs (financement, vue éclatée…) */
+  .curseur-batiscore::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: #fff;
+    border: 3px solid #0d9488;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    cursor: pointer;
+  }
+  .curseur-batiscore::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: #fff;
+    border: 3px solid #0d9488;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    cursor: pointer;
+  }
+  .curseur-batiscore:focus-visible {
+    outline: 2px solid #14b8a6;
+    outline-offset: 4px;
+  }
+  /* Défilement horizontal discret (stepper, onglets sur mobile) */
+  .defilement-x {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .defilement-x::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Éléments visibles seulement à l'impression (Kit AG, affiche du hall) */
+.impression-seule {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print,
+  .ecran-seul {
+    display: none !important;
+  }
+  .impression-seule {
+    display: block !important;
+  }
+  .saut-page {
+    break-before: page;
+  }
+  .eviter-coupure {
+    break-inside: avoid;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

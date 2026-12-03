@@ -63,6 +63,10 @@ function Entete() {
   const { b } = useImmeuble()
   const l = useMemo(() => lettre(scoreGlobal(b, 2025)), [b])
   const accueil = route === 'accueil'
+  // Ouvrir la vue assureur par son adresse (ou un lien) met aussi le sélecteur « Je suis » sur « assureur »
+  useEffect(() => {
+    if (route === 'assureur' && role !== 'assureur') setRole('assureur')
+  }, [route, role, setRole])
   return (
     <header className="no-print sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-3 sm:px-5">

@@ -484,8 +484,9 @@ export function Estimation({ className, sombre = false }: { className?: string; 
 /** Montant en euros suivi de la mention « estimation ». */
 export function Montant({ valeur, className, sansMention = false, sombre = false }: { valeur: number | null | undefined; className?: string; sansMention?: boolean; sombre?: boolean }) {
   return (
-    <span className={cx('whitespace-nowrap tabular-nums', className)}>
-      {eur(valeur)}
+    <span className={cx('tabular-nums', className)}>
+      {/* Le montant ne se coupe jamais ; le badge « estimation » peut passer à la ligne dans une case étroite */}
+      <span className="whitespace-nowrap">{eur(valeur)}</span>
       {!sansMention && <Estimation sombre={sombre} />}
     </span>
   )

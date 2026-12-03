@@ -7,9 +7,10 @@ Sa différence : un **jumeau 3D multi-risques** de l'immeuble, avec une **vue é
 Et surtout une **aide à la décision collective** : plan de travaux chiffré, « ne rien faire coûte plus cher », argumentaire pour chaque copropriétaire, Pacte des locataires, répartition, vote probable, financement par l'assureur et Kit AG prêt à imprimer.
 Bonus : scanner de fissures par IA (avec un mode manuel sans IA), alerte canicule de l'immeuble et page « Données et analyses » issue d'un vrai datamining.
 Projet FC Impactant × Geominnov — démo : chiffres indicatifs, tous les montants sont des **estimations** à confirmer par devis.
+Nom de code dans le cahier des charges : *BatiScore* (le dépôt et les identifiants internes gardent ce nom).
 
 - **Dépôt GitHub** : <https://github.com/SERGE-DUVAL/batiscore>
-- **Application en ligne** : voir la section [Déploiement](#déploiement--github-puis-vercel)
+- **Application en ligne** : <https://batiscore-demo1.vercel.app> (voir aussi la section [Déploiement](#déploiement--github-puis-vercel))
 - **Rapport de datamining** : [`docs/Rapport_Datamining_BatiScore.docx`](docs/Rapport_Datamining_BatiScore.docx)
 
 ---
@@ -110,6 +111,7 @@ Le projet est prêt pour Vercel : `vercel.json` (framework Vite, `npm run build`
    - **4 clics** : vercel.com → *Add New…* → *Project* → importer `SERGE-DUVAL/batiscore` → *Deploy*. Chaque `git push` redéploie ensuite automatiquement ;
    - ou en ligne de commande : `npm i -g vercel`, `vercel login`, puis `vercel --prod --yes`.
 3. **Clé IA (optionnelle)** : `vercel env add ANTHROPIC_API_KEY` (ou *Settings → Environment Variables*), puis redéployer. Sans clé, l'appli reste en mode sans IA.
+4. **Prévisualiser avant la production** : une branche autre que `main` (par exemple `casascore`) est déployée par Vercel en *Preview*, sans toucher au site en ligne. On la valide sur son adresse de prévisualisation, puis on la fusionne dans `main` : le site de production se met à jour tout seul.
 
 ---
 
@@ -121,10 +123,10 @@ Avant de commencer : ouvrez l'appli, cliquez sur **« Réinitialiser la démo »
 |---|---|---|
 | 1 | **Accueil** → je tape « 12 rue des Lilas, Montreuil » (suggestions de la Base Adresse Nationale) → **« Obtenir mon CasaScore en 30 secondes »** | « Maya habite au 3e étage. Elle tape son adresse… CasaScore interroge en direct Géorisques, les projections climatiques de Météo-France, la base des bâtiments et les prix réels. » |
 | 2 | **Diagnostic** : la grande échelle A–E, la frise 2025 → 2030 → 2050, les 4 jauges | « Son immeuble est noté **D** aujourd'hui. Si on ne fait rien, il passera **E vers 2039**. Et ce n'est pas qu'une note : sol argileux, 16 arrêtés de catastrophe naturelle dont 9 pour sécheresse — ce sont de vraies données, avec leur source. » |
-| 3 | **Jumeau 3D** → scénario **Canicule**, année **2050** → survol du 6e étage | « Regardez le 6e étage : **38,2 °C en 2050**. Chaque logement a sa température. » |
-| 4 | Scénario **Grand froid** → clic sur le point rouge de la colonne d'eau | « Passons en grand froid : la colonne d'eau gèle, **5 à 8 logements inondés pour 18 000 €**. La solution coûte **6 500 €**. » |
-| 5 | **Vue éclatée** (style plan technique) → curseur *Éclatement* → clic sur une zone rose qui pulse | « On ouvre l'immeuble comme une maquette : les taches roses montrent exactement où il va céder. Ici, le toit sans isolant. » |
-| 6 | Bouton **Avant / Après travaux** | « Avec le plan, le 6e étage passe de 38 à **30 °C**, et les zones de turbulence s'éteignent. » |
+| 3 | **Jumeau 3D** : l'immeuble apparaît propre, comme dans la rue → **clic sur l'immeuble** | « Vu de la rue, il a l'air en bon état. Un clic, et on l'ouvre comme une maquette : les zones rouges montrent exactement où il va céder. » |
+| 4 | **Points faibles** → glisser la **barre des années** de 2025 à **2050** → clic sur une zone rouge qui pulse | « Le temps passe : les zones grossissent. Regardez le 6e étage : **38,2 °C en 2050**. Ici, le toit sans isolant : voici ce que ça coûte et la solution. » |
+| 5 | **État de l'immeuble** (année 2050) | « Et voilà son vrai visage en 2050 sans travaux : peinture qui s'écaille, fissures en escalier, colonne d'eau rouillée, humidité en pied de façade. » |
+| 6 | **Climat** → **Grand froid**, puis bouton **Avant / Après travaux** | « En grand froid, la colonne d'eau gèle. Avec le plan, le 6e étage passe de 38 à **30 °C** et les zones rouges s'éteignent. » |
 | 7 | **Plan et budget** → section « Ne rien faire coûte plus cher » | « Le chiffre à retenir : **160 000 € contre 25 500 €**. Si les fondations bougent, c'est 160 000 € ; le drainage et le suivi des fissures coûtent 25 500 €. 1 € de prévention évite 6 € de dégâts. Au total, le plan passe l'immeuble de **D à B**. » |
 | 8 | **Convaincre** → carte de M. Bernard (6-A) puis d'un bailleur → ton / format → **Copier** | « Chaque copropriétaire reçoit un message avec **ses** chiffres : la santé pour M. Bernard au 6e, la loi Climat et le loyer pour le bailleur. Sans argumentaire, **0 tantième** vote pour ; avec CasaScore, **716 sur 1000** : le vote passe. » |
 | 9 | **Locataires** → un locataire → **« J'adhère au Pacte »** | « Les locataires ne votent pas, mais ils parlent à leur propriétaire. Le Pacte leur montre leur logement en 2050 et leur donne un message prêt à envoyer. » |
@@ -161,13 +163,14 @@ batiscore/
 │   ├── data.ts              # immeubles, lots, solutions, conséquences, sources, portefeuille assureur
 │   ├── engine.ts            # moteur pur : scores, températures, budget, aides, répartition, vote, financement
 │   ├── argumentaires.ts     # messages copropriétaires et locataires (3 tons × 3 formats)
-│   ├── Building3D.tsx       # jumeau 3D réaliste (scénarios, failles, travaux)
-│   ├── three/               # contrat 3D commun, vue éclatée « plan technique », chargement différé
+│   ├── Building3D.tsx       # jumeau 3D réaliste (scénarios, failles, travaux, usure)
+│   ├── three/               # contrat 3D commun, vue éclatée « plan technique », usure, chargement différé
 │   ├── donnees/             # chargement des vraies données + cache + fusion avec le scénario de démo
 │   ├── store.ts             # zustand + persistance localStorage protégée
 │   ├── hooks.ts, router.ts  # immeuble courant, alerte canicule, navigation par #/
 │   ├── ui.tsx, format.ts    # composants (EchelleLettres, Jauge, Card, Segmented…) et formats français
-│   ├── pages/               # un écran par fichier
+│   ├── pages/               # un écran par fichier (JumeauInteractif = écran #/jumeau)
+│   ├── components/          # morceaux d'écrans (jumeau, fissures, canicule, graphiques…)
 │   └── App.tsx
 ├── datamining/              # pipeline Python CRISP-DM (§ 15)
 ├── public/data/*.json       # cache des vraies données (produit par le datamining)
@@ -240,6 +243,8 @@ Règle suivie : le choix le plus simple qui marche.
 10. **IA** : modèle `claude-opus-5-5`, appelé uniquement côté serveur, avec sortie JSON structurée et **repli automatique côté serveur** (`fallbacks: 'default'`, bêta *server-side fallback*) si le modèle est indisponible. Le texte « amélioré » est refusé s'il contient un chiffre absent du modèle (règle d'or : aucun chiffre inventé). La gravité d'une fissure est recalculée côté serveur à partir de la largeur, sans faire confiance au modèle.
 11. **Navigation par `#/`** (hébergement statique sans réécriture), **persistance** des choix dans le navigateur (protégée si le stockage est indisponible), bouton **« Réinitialiser la démo »**.
 12. **3D construite en code** (pas de fichier 3D), chargée à la demande ; pas d'environnement HDR distant.
+13. **Identité CasaScore** : bleu nuit (confiance) pour la marque, bordeaux (chaleur, action) pour les boutons d'action, crème en fond, sable pour les surfaces douces, vert sauge pour le positif, brun graphite pour le texte ; échelle A–E : `#3F8E5F`, `#8DB255`, `#E8B84A`, `#E08A3D`, `#CF4A3B`, avec un texte foncé sur B, C et D pour le contraste. Les nuanciers Tailwind (`slate`, `teal`, `orange`…) sont redéfinis sur cette palette dans `tailwind.config.js` ; la vue éclatée garde son style « plan technique » (traits menthe, zones rose fluo) sur fond bleu nuit.
+14. **Écran Jumeau** : on arrive sur l'immeuble propre ; un clic ouvre les points faibles (vue éclatée) ; la barre des années fait varier en continu de 2025 à 2050 ; « État de l'immeuble » montre l'usure de l'année (illustration tirée des scores, pas un diagnostic de structure). L'ancienne page `src/pages/Jumeau.tsx` reste dans le code, sans route.
 
 ---
 

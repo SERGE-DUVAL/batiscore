@@ -94,10 +94,10 @@ function NonDisponible({ enCours, texte }: { enCours: boolean; texte: string }) 
 // ---------------------------------------------------------------------------
 
 const NIVEAUX_ARGILE: Array<{ cle: NonNullable<Georisques['argile']>; libelle: string; couleur: string }> = [
-  { cle: 'nul', libelle: 'Nul', couleur: '#cbd5e1' },
-  { cle: 'faible', libelle: 'Faible', couleur: '#fcd34d' },
-  { cle: 'moyen', libelle: 'Moyen', couleur: '#f59e0b' },
-  { cle: 'fort', libelle: 'Fort', couleur: '#b45309' },
+  { cle: 'nul', libelle: 'Nul', couleur: '#D3C6B2' },
+  { cle: 'faible', libelle: 'Faible', couleur: '#E7C782' },
+  { cle: 'moyen', libelle: 'Moyen', couleur: '#D29F33' },
+  { cle: 'fort', libelle: 'Fort', couleur: '#8B631C' },
 ]
 
 export function CarteArgile({
@@ -224,7 +224,7 @@ function FriseCatnat({ annees, autres }: { annees: number[]; autres: Array<strin
               key={y}
               title={sec ? `${y} : sécheresse reconnue` : autre ? `${y} : autre catastrophe naturelle` : String(y)}
               className="flex-1 rounded-t-[2px]"
-              style={{ height: sec ? '100%' : autre ? '42%' : '6%', background: sec ? '#b45309' : autre ? '#94a3b8' : '#e2e8f0' }}
+              style={{ height: sec ? '100%' : autre ? '42%' : '6%', background: sec ? '#8B631C' : autre ? '#A99E8F' : '#E8DDCC' }}
             />
           )
         })}

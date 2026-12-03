@@ -1,5 +1,5 @@
 """
-Le score BatiScore (cahier des charges § 5.1), porté en Python pour le classement de vulnérabilité.
+Le score CasaScore (cahier des charges § 5.1), porté en Python pour le classement de vulnérabilité.
 
 Dans l'application, le score utilise les caractéristiques précises de l'immeuble. Ici, pour les milliers
 d'immeubles de la BDNB, certaines caractéristiques sont estimées à partir de variables connues (règles

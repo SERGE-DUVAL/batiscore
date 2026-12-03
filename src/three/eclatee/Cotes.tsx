@@ -41,7 +41,7 @@ function Etiquette({ texte, ancrage, compact, ref }: { texte: string; ancrage: A
   return (
     <div ref={ref} style={{ position: 'absolute', left: 0, top: 0, transform: TRANSFORMS[ancrage], pointerEvents: 'none', transition: 'opacity 300ms' }}>
       <div
-        className={`whitespace-nowrap rounded-md bg-[#0b2328]/55 px-1.5 py-0.5 font-display font-semibold tracking-wide text-[#e8fbf6] ${
+        className={`whitespace-nowrap rounded-md bg-[#0E1B2D]/55 px-1.5 py-0.5 font-display font-semibold tracking-wide text-[#e8fbf6] ${
           compact ? 'text-[10.5px]' : 'text-[12px]'
         }`}
       >

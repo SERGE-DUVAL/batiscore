@@ -88,7 +88,7 @@ export default function BarreCommandes({
           <Bouton
             variante="sombre"
             taille="sm"
-            className={cx('ring-1 ring-white/15', isometrique ? 'bg-plan-menthe text-[#0b2328] hover:bg-plan-menthe/90' : 'bg-white/10 hover:bg-white/20')}
+            className={cx('ring-1 ring-white/15', isometrique ? 'bg-plan-menthe text-[#0E1B2D] hover:bg-plan-menthe/90' : 'bg-white/10 hover:bg-white/20')}
             icone={<Box size={15} />}
             onClick={() => onIsometrique(!isometrique)}
             aria-pressed={isometrique}

@@ -1,5 +1,5 @@
 """
-Outils communs du datamining BatiScore : chemins, adresses de démonstration, accès HTTP avec cache.
+Outils communs du datamining CasaScore : chemins, adresses de démonstration, accès HTTP avec cache.
 
 Règle d'or du projet : aucun chiffre n'est inventé. Toute donnée réelle est téléchargée depuis
 une source publique, enregistrée telle quelle dans datamining/raw/ avec sa date d'extraction,
@@ -35,7 +35,7 @@ RAPPORT = DOCS / "Rapport_Datamining_BatiScore.docx"
 for d in (RAW, PREP, PUBLIC_DATA, FIGURES):
     d.mkdir(parents=True, exist_ok=True)
 
-USER_AGENT = "BatiScore-datamining/1.0 (projet etudiant, usage pedagogique)"
+USER_AGENT = "CasaScore-datamining/1.0 (projet etudiant, usage pedagogique)"
 
 # ---------------------------------------------------------------------------
 # Les 3 adresses de démonstration (géocodées via la Géoplateforme IGN le 03/12/2026)

@@ -42,19 +42,19 @@ export function positionAnnee(x: number): number {
 
 /** Couleurs de la barre des années : vert (2025) → jaune → orange → rouge (2050). */
 export const ARRETS_ANNEES: Array<[number, string]> = [
-  [2025, '#16a34a'],
-  [2031, '#84cc16'],
-  [2036, '#eab308'],
-  [2042, '#f97316'],
-  [2050, '#dc2626'],
+  [2025, '#3F8E5F'],
+  [2031, '#8DB255'],
+  [2036, '#E8B84A'],
+  [2042, '#E08A3D'],
+  [2050, '#CF4A3B'],
 ]
 /** Mêmes teintes, assez foncées pour un texte sur fond clair (contraste AA). */
 const ARRETS_TEXTE_CLAIR: Array<[number, string]> = [
-  [2025, '#15803d'],
-  [2031, '#4d7c0f'],
-  [2036, '#a16207'],
-  [2042, '#c2410c'],
-  [2050, '#b91c1c'],
+  [2025, '#2F6B47'],
+  [2031, '#5E7E33'],
+  [2036, '#8B631C'],
+  [2042, '#A8561F'],
+  [2050, '#963126'],
 ]
 /** Mêmes teintes, assez claires pour un texte sur fond sombre. */
 const ARRETS_TEXTE_SOMBRE: Array<[number, string]> = [
@@ -134,9 +134,9 @@ export function usureGlobale(e: EtatImmeuble): number {
 export type Gravite = 'légère' | 'marquée' | 'grave'
 
 export const COULEURS_GRAVITE: Record<Gravite, string> = {
-  légère: '#f59e0b',
-  marquée: '#ea580c',
-  grave: '#dc2626',
+  légère: '#D29F33',
+  marquée: '#E08A3D',
+  grave: '#CF4A3B',
 }
 
 /** Couleur d'une intensité de zone de turbulence (0–1) : menthe → rose → rouge fluo. */

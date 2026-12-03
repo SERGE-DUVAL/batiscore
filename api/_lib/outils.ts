@@ -5,7 +5,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 /** Identifiant générique envoyé aux API publiques (aucune donnée personnelle). */
-export const USER_AGENT = 'BatiScore/1.0 (application de demonstration pedagogique)'
+export const USER_AGENT = 'CasaScore/1.0 (application de demonstration pedagogique)'
 
 /** Délai maximal d'un appel à une API publique (cahier des charges § 4 bis). */
 export const DELAI_MS = 6000

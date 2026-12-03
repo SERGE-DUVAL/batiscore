@@ -19,8 +19,8 @@ import { BarreTotal, COULEURS_TOTAL } from './Inaction'
 const MOINS = '−'
 
 // Couleurs de la barre « qui paie ? » (validées : écart suffisant, y compris pour les daltoniens).
-const COULEUR_AIDES = '#84cc16'
-const COULEUR_COPROS = '#0d9488'
+const COULEUR_AIDES = '#8DB255'
+const COULEUR_COPROS = '#2F5079'
 
 function LigneMontant({
   libelle,
@@ -307,7 +307,7 @@ export function ChiffresMaya({
     <Card
       titre={<>Les 4 chiffres pour {prenom}</>}
       sousTitre={`Lot ${lot.numero} · ${lot.surface} m² · ${libelleEtage(lot.etage)}, côté ${lot.orientation}`}
-      icone={<Avatar nom={lot.nom} taille={30} couleur="#0d9488" className="!ring-0" />}
+      icone={<Avatar nom={lot.nom} taille={30} couleur="#2F5079" className="!ring-0" />}
       className="h-full"
     >
       <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">

@@ -39,7 +39,7 @@ export function CarteVote({ c }: { c: CalculRepartition }) {
             <Interrupteur
               actif={c.avecArgumentaire}
               onChange={setAvec}
-              libelle="Avec l’argumentaire BatiScore"
+              libelle="Avec l’argumentaire CasaScore"
               description="Chacun reçoit ses chiffres : °C, valeur, loyer protégé, coût de l’inaction."
             />
           </div>
@@ -49,7 +49,7 @@ export function CarteVote({ c }: { c: CalculRepartition }) {
               <dd className="font-display font-bold tabular-nums text-red-700">{nombre(sans.pour)} / 1000</dd>
             </div>
             <div className={cx('flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5', c.avecArgumentaire && 'bg-teal-50 ring-1 ring-teal-200')}>
-              <dt className="text-slate-600">Avec BatiScore</dt>
+              <dt className="text-slate-600">Avec CasaScore</dt>
               <dd className="font-display font-bold tabular-nums text-teal-800">{nombre(avec.pour)} / 1000</dd>
             </div>
           </dl>

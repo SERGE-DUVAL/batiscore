@@ -30,7 +30,7 @@ export function nomRisque(s: Scenario): string {
   return SCENARIOS.find((x) => x.id === s)?.nom ?? s
 }
 
-const TEXTE_SUR_LETTRE: Record<Lettre, string> = { A: '#fff', B: '#1a2e05', C: '#3f3a00', D: '#fff', E: '#fff' }
+const TEXTE_SUR_LETTRE: Record<Lettre, string> = { A: '#fff', B: '#2E2B28', C: '#2E2B28', D: '#2E2B28', E: '#fff' }
 
 function lignesCopro(c: LigneCopro): LigneBulle[] {
   const ratio = c.montantAvance > 0 ? c.sinistresEvites / c.montantAvance : 0
@@ -45,7 +45,7 @@ function lignesCopro(c: LigneCopro): LigneBulle[] {
 
 function noteCopro(c: LigneCopro): string {
   const statut = c.travauxVotes ? 'Travaux votés en AG.' : 'Travaux pas encore votés.'
-  return c.direct ? `${statut} Chiffres recalculés à l’instant par le moteur BatiScore.` : statut
+  return c.direct ? `${statut} Chiffres recalculés à l’instant par le moteur CasaScore.` : statut
 }
 
 // ---------------------------------------------------------------------------

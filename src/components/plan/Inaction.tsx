@@ -17,7 +17,7 @@ import { useValeurAnimee } from './animation'
 import { ICONES_RISQUE, libelleRisque, MontantAnime, Puce, TEINTES_RISQUE } from './communs'
 
 // Couleurs du grand total (validées : risques bruts / risques pondérés / travaux, lisibles par les daltoniens).
-export const COULEURS_TOTAL = { brut: '#b91c1c', pondere: '#fb923c', net: '#0d9488' }
+export const COULEURS_TOTAL = { brut: '#963126', pondere: '#C2717D', net: '#2F5079' }
 
 /** Solutions pertinentes d'une conséquence qui manquent encore au plan. */
 export function solutionsManquantes(c: ConsequenceCalculee, b: Immeuble, travaux: SolutionId[]): SolutionId[] {

@@ -27,7 +27,7 @@ export function Cle({ forme, couleur, contour }: { forme: FormeCle; couleur: str
       {forme === 'point' && <circle cx={7} cy={6} r={4.5} fill={couleur} />}
       {forme === 'anneau' && <circle cx={7} cy={6} r={4.5} fill="#fff" stroke={couleur} strokeWidth={2} />}
       {forme === 'losange' && <path d={cheminLosange(7, 6, 5.5)} fill={couleur} stroke={contour ?? '#fff'} strokeWidth={1.2} />}
-      {forme === 'etoile' && <path d={cheminEtoile(7, 6, 6.5)} fill={couleur} stroke={contour ?? '#0f172a'} strokeWidth={1.2} strokeLinejoin="round" />}
+      {forme === 'etoile' && <path d={cheminEtoile(7, 6, 6.5)} fill={couleur} stroke={contour ?? '#2E2B28'} strokeWidth={1.2} strokeLinejoin="round" />}
     </svg>
   )
 }
@@ -283,7 +283,7 @@ export function ChiffreCle({
   return (
     <div className={cx('rounded-2xl bg-slate-50 p-3.5 ring-1 ring-inset ring-slate-200/80', className)}>
       <p className="text-xs font-semibold text-slate-500">{libelle}</p>
-      <p className="mt-0.5 font-display text-2xl font-bold leading-tight" style={{ color: couleur ?? '#0f172a' }}>
+      <p className="mt-0.5 font-display text-2xl font-bold leading-tight" style={{ color: couleur ?? '#2E2B28' }}>
         {valeur}
       </p>
       {detail && <p className="mt-0.5 text-xs leading-snug text-slate-500">{detail}</p>}

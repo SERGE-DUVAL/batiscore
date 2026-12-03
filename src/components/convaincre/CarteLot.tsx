@@ -1,6 +1,6 @@
 /**
  * Carte d'un lot sur l'écran « Convaincre » : qui l'habite, son profil, l'angle de son message
- * et son vote probable, sans puis avec l'argumentaire BatiScore.
+ * et son vote probable, sans puis avec l'argumentaire CasaScore.
  */
 import { ArrowRight, Baby, Building2, HeartPulse, Scale, Sparkles, TrendingUp, type LucideIcon } from 'lucide-react'
 import { ANGLES, LIBELLES_VOTE, libelleEtage, libelleProfil, libelleStatut, statutVote, type Angle, type ChiffresLot } from '../../argumentaires'
@@ -99,7 +99,7 @@ export default function CarteLot({
             </span>
           )}
         </div>
-        <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500" aria-label={`Vote probable : sans argumentaire ${LIBELLES_VOTE[statutVote(voteSans)]}, avec BatiScore ${LIBELLES_VOTE[statutVote(voteAvec)]}`}>
+        <div className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500" aria-label={`Vote probable : sans argumentaire ${LIBELLES_VOTE[statutVote(voteSans)]}, avec CasaScore ${LIBELLES_VOTE[statutVote(voteAvec)]}`}>
           <span>Vote :</span>
           <PastilleVote vote={voteSans} petit />
           <ArrowRight size={12} aria-hidden className="text-slate-400" />

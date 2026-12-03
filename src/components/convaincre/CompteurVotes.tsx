@@ -1,5 +1,5 @@
 /**
- * « Votes probables : sans argumentaire / avec BatiScore » en tantièmes (cahier § 7 point 6 et § 5.5),
+ * « Votes probables : sans argumentaire / avec CasaScore » en tantièmes (cahier § 7 point 6 et § 5.5),
  * avec la barre de majorité (plus de 500/1000) et la carte des votes logement par logement.
  * Les valeurs sont celles du moteur (simulerVote), animées à l'affichage.
  */
@@ -81,7 +81,7 @@ export default function CompteurVotes({
               </p>
             </div>
             <div className="rounded-2xl bg-gradient-to-br from-teal-600 to-teal-700 p-3 text-white shadow-sm sm:p-4">
-              <p className="text-sm font-semibold text-teal-50">Avec BatiScore</p>
+              <p className="text-sm font-semibold text-teal-50">Avec CasaScore</p>
               <p className="mt-1 font-display text-4xl font-bold leading-none sm:text-5xl">
                 <NombreAnime valeur={votes.avec.pour} duree={1600} />
               </p>
@@ -103,8 +103,8 @@ export default function CompteurVotes({
               <div className="grid grid-cols-[92px_minmax(0,1fr)] items-center gap-2 text-xs font-semibold text-slate-600 sm:grid-cols-[110px_minmax(0,1fr)]">
                 <span>Sans</span>
                 <BarreVotes pour={votes.sans.pour} total={total} couleur="bg-slate-400" libelle={`Sans argumentaire : ${votes.sans.pour} tantièmes pour sur ${total}`} />
-                <span className="text-teal-700">Avec BatiScore</span>
-                <BarreVotes pour={votes.avec.pour} total={total} couleur="bg-gradient-to-r from-teal-500 to-emerald-500" libelle={`Avec BatiScore : ${votes.avec.pour} tantièmes pour sur ${total}`} />
+                <span className="text-teal-700">Avec CasaScore</span>
+                <BarreVotes pour={votes.avec.pour} total={total} couleur="bg-gradient-to-r from-teal-500 to-emerald-500" libelle={`Avec CasaScore : ${votes.avec.pour} tantièmes pour sur ${total}`} />
               </div>
               {/* Seuil de la majorité de l'article 25 */}
               <div className="pointer-events-none absolute inset-y-[-6px] left-[100px] right-0 sm:left-[118px]" aria-hidden>
@@ -117,7 +117,7 @@ export default function CompteurVotes({
             </p>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-slate-600">
-            Simulation du moteur BatiScore : chaque voisin compare ce qu’il gagne à ce qu’on lui demande de payer. Sans explication, personne ne vote pour. Avec les
+            Simulation du moteur CasaScore : chaque voisin compare ce qu’il gagne à ce qu’on lui demande de payer. Sans explication, personne ne vote pour. Avec les
             chiffres de <strong className="font-semibold text-slate-800">son</strong> logement, le projet passe.
           </p>
         </div>
@@ -133,7 +133,7 @@ export default function CompteurVotes({
               onChange={setVue}
               options={[
                 { valeur: 'sans', libelle: 'Sans' },
-                { valeur: 'avec', libelle: 'Avec BatiScore' },
+                { valeur: 'avec', libelle: 'Avec CasaScore' },
               ]}
             />
           </div>

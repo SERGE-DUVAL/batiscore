@@ -61,7 +61,7 @@ export default function PreuveSociale({
                   {oui && moi && (
                     <span className="absolute inset-0 animate-onde rounded-full bg-emerald-400" style={{ animationIterationCount: 3 }} aria-hidden />
                   )}
-                  <Avatar nom={nom} taille={40} couleur={oui ? undefined : '#94a3b8'} className={cx('relative', moi && 'ring-teal-500')} />
+                  <Avatar nom={nom} taille={40} couleur={oui ? undefined : '#A99E8F'} className={cx('relative', moi && 'ring-teal-500')} />
                   {oui && (
                     <span className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-white" aria-hidden>
                       <Check size={10} strokeWidth={3} />

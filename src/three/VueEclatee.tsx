@@ -225,7 +225,7 @@ function Cartouche({ b, reel }: { b: Immeuble; reel?: BatimentBdnb | null }) {
   const c = cotesImmeuble(b, reel)
   if (!reel || !c.reel || (!c.reel.hauteur && !c.reel.emprise)) return null
   return (
-    <div className="absolute bottom-[3.1rem] right-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-lg bg-[#0b2328]/60 px-2 py-1 text-[10px] leading-snug text-white/85 ring-1 ring-white/10 backdrop-blur-sm sm:bottom-3 sm:right-3 sm:max-w-[340px] sm:flex-col sm:items-start sm:text-[11px]">
+    <div className="absolute bottom-[3.1rem] right-2 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-lg bg-[#0E1B2D]/60 px-2 py-1 text-[10px] leading-snug text-white/85 ring-1 ring-white/10 backdrop-blur-sm sm:bottom-3 sm:right-3 sm:max-w-[340px] sm:flex-col sm:items-start sm:text-[11px]">
       <p className="font-medium">{c.reel.texte}</p>
       <BadgeProvenance p={provenanceBdnb(reel)} compact className="!px-1.5 !py-0 !text-[9.5px]" />
     </div>
@@ -245,23 +245,23 @@ function TraitLegende({ couleur, pointille = false }: { couleur: string; pointil
 function Legende({ isolantAbsent, apresTravaux }: { isolantAbsent: boolean; apresTravaux: boolean }) {
   return (
     <div className="pointer-events-none absolute bottom-2 left-2 right-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] font-medium text-white/85 sm:bottom-3 sm:left-3 sm:right-auto sm:gap-x-3 sm:text-[11px]">
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#0b2328]/55 px-1.5 py-0.5 backdrop-blur-sm sm:gap-1.5 sm:px-2">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#0E1B2D]/55 px-1.5 py-0.5 backdrop-blur-sm sm:gap-1.5 sm:px-2">
         <TraitLegende couleur={PLAN.menthe} /> Structure
       </span>
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#0b2328]/55 px-1.5 py-0.5 backdrop-blur-sm sm:gap-1.5 sm:px-2">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#0E1B2D]/55 px-1.5 py-0.5 backdrop-blur-sm sm:gap-1.5 sm:px-2">
         <TraitLegende couleur={PLAN.rose} /> En faute
       </span>
       {isolantAbsent && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#0b2328]/55 px-1.5 py-0.5 backdrop-blur-sm sm:gap-1.5 sm:px-2">
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#0E1B2D]/55 px-1.5 py-0.5 backdrop-blur-sm sm:gap-1.5 sm:px-2">
           <TraitLegende couleur="#ff5d6c" pointille /> Isolant absent
         </span>
       )}
       {apresTravaux && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#0b2328]/55 px-1.5 py-0.5 backdrop-blur-sm sm:gap-1.5 sm:px-2">
+        <span className="inline-flex items-center gap-1 rounded-full bg-[#0E1B2D]/55 px-1.5 py-0.5 backdrop-blur-sm sm:gap-1.5 sm:px-2">
           <TraitLegende couleur={PLAN.vertTravaux} /> Travaux
         </span>
       )}
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#0b2328]/55 px-1.5 py-0.5 backdrop-blur-sm sm:gap-1.5 sm:px-2">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#0E1B2D]/55 px-1.5 py-0.5 backdrop-blur-sm sm:gap-1.5 sm:px-2">
         <span
           className="inline-block h-3 w-3 shrink-0 rounded-full"
           style={{ background: `radial-gradient(circle, #ffe3f0 0%, ${PLAN.coeur} 35%, ${PLAN.roseClair} 55%, ${PLAN.halo} 72%, transparent 100%)` }}

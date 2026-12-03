@@ -1,5 +1,5 @@
 /**
- * Argumentaires de BatiScore (cahier § 7 point 6, § 8 et § 4 bis).
+ * Argumentaires de CasaScore (cahier § 7 point 6, § 8 et § 4 bis).
  *
  * - Messages pour convaincre chaque copropriétaire, selon son profil : retraité → santé ; famille → enfants,
  *   valeur, facture ; bailleur → loi Climat et loyer menacé ; rez-de-chaussée → fissures et fondations, sa part
@@ -564,7 +564,7 @@ function objetEmail(angle: Angle, ton: Ton, c: ChiffresLot, lot: Lot): string {
 
 /** Phrase finale (ce sont des estimations). */
 function mentionEstimation(format: FormatMessage): string {
-  return format === 'whatsapp' ? '(Chiffres estimés par BatiScore, à confirmer par devis.)' : 'Les montants sont des estimations du diagnostic BatiScore, à confirmer par devis.'
+  return format === 'whatsapp' ? '(Chiffres estimés par CasaScore, à confirmer par devis.)' : 'Les montants sont des estimations du diagnostic CasaScore, à confirmer par devis.'
 }
 
 /**
@@ -613,7 +613,7 @@ export function messageCopro(ctx: ContexteArgumentaire, lot: Lot, ton: Ton, form
   } else if (ton === 'factuel') {
     const lignes = faits.map((f, i) => `– ${f.factuel}${i === faits.length - 1 ? '.' : ' ;'}`)
     blocs.push(
-      `Un plan de travaux d’adaptation au climat sera soumis au vote de ${ag}. Voici ce qu’il change pour votre logement (${lot.numero}, ${libelleEtage(lot.etage)}), d’après le diagnostic BatiScore :\n${lignes.join('\n')}`,
+      `Un plan de travaux d’adaptation au climat sera soumis au vote de ${ag}. Voici ce qu’il change pour votre logement (${lot.numero}, ${libelleEtage(lot.etage)}), d’après le diagnostic CasaScore :\n${lignes.join('\n')}`,
     )
     blocs.push('Je reste à votre disposition pour en parler avant l’assemblée.')
   } else {
@@ -797,7 +797,7 @@ export function messageProprietaire(ctx: ContexteArgumentaire, lot: Lot, options
   // Ponctuation : la dernière ligne se termine par un point.
   const dernier = lignes.length - 1
   lignes[dernier] = lignes[dernier].replace(/ ;$/, '.')
-  const intro = `C’est ${prenom}, ${pl ? 'vos locataires' : 'votre locataire'} du ${lot.numero}. La copropriété va voter des travaux pour protéger l’immeuble de la chaleur, et ${pl ? 'nous avons' : 'j’ai'} regardé les chiffres de ${pl ? 'notre' : 'mon'} logement avec BatiScore :`
+  const intro = `C’est ${prenom}, ${pl ? 'vos locataires' : 'votre locataire'} du ${lot.numero}. La copropriété va voter des travaux pour protéger l’immeuble de la chaleur, et ${pl ? 'nous avons' : 'j’ai'} regardé les chiffres de ${pl ? 'notre' : 'mon'} logement avec CasaScore :`
   const pacte = options.adhere
     ? `${pl ? 'Nous avons' : 'J’ai'} adhéré au Pacte des locataires du ${ctx.b.adresse}.`
     : `${pl ? 'Nous soutenons' : 'Je soutiens'} le Pacte des locataires du ${ctx.b.adresse}.`
@@ -806,7 +806,7 @@ export function messageProprietaire(ctx: ContexteArgumentaire, lot: Lot, options
     intro,
     lignes.join('\n'),
     `${pacte} Pourriez-vous voter pour ces travaux à la prochaine assemblée générale ? Merci beaucoup !`,
-    '(Chiffres estimés par BatiScore, à confirmer par devis.)',
+    '(Chiffres estimés par CasaScore, à confirmer par devis.)',
     prenom,
   ].join('\n\n')
 }

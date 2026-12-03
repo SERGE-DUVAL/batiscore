@@ -99,7 +99,7 @@ function OngletsScenario({ scenario, onChange, scores }: { scenario: Scenario; o
               'flex min-w-0 items-center gap-2 rounded-2xl px-2.5 py-2.5 text-left transition focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500',
               actif ? 'bg-white shadow-carte ring-2' : 'bg-white/70 ring-1 ring-slate-200 hover:bg-white hover:ring-slate-300',
             )}
-            style={actif ? { boxShadow: `0 0 0 2px ${s.couleur}, 0 4px 16px rgba(15,23,42,.08)`, background: `${s.couleur}12` } : undefined}
+            style={actif ? { boxShadow: `0 0 0 2px ${s.couleur}, 0 4px 16px rgba(46, 43, 40,.08)`, background: `${s.couleur}12` } : undefined}
           >
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white text-lg shadow-sm ring-1 ring-slate-200" aria-hidden>
               {s.emoji}

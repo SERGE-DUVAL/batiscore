@@ -25,8 +25,8 @@
     height: 20px;
     border-radius: 9999px;
     background: #fff;
-    border: 3px solid #0d9488;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    border: 3px solid #2F5079;
+    box-shadow: 0 1px 4px rgba(46, 43, 40, 0.25);
     cursor: pointer;
   }
   .curseur-batiscore::-moz-range-thumb {
@@ -34,12 +34,12 @@
     height: 18px;
     border-radius: 9999px;
     background: #fff;
-    border: 3px solid #0d9488;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    border: 3px solid #2F5079;
+    box-shadow: 0 1px 4px rgba(46, 43, 40, 0.25);
     cursor: pointer;
   }
   .curseur-batiscore:focus-visible {
-    outline: 2px solid #14b8a6;
+    outline: 2px solid #46678E;
     outline-offset: 4px;
   }
   /* Défilement horizontal discret (stepper, onglets sur mobile) */

@@ -70,7 +70,7 @@ export default function PhraseCle({
   let aide: ReactNode = null
 
   if (vue === 'immeuble') {
-    couleur = '#0d9488'
+    couleur = '#2F5079'
     icone = <Building2 size={20} aria-hidden />
     texte = (
       <>
@@ -79,7 +79,7 @@ export default function PhraseCle({
     )
   } else if (vue === 'etat') {
     const pire = constats[0]
-    couleur = pire ? COULEURS_GRAVITE[pire.gravite] : '#0d9488'
+    couleur = pire ? COULEURS_GRAVITE[pire.gravite] : '#2F5079'
     icone = <Eye size={20} aria-hidden />
     if (!pire) {
       texte = apres ? (
@@ -200,7 +200,7 @@ export default function PhraseCle({
     <div
       className={cx(
         'flex gap-3 rounded-2xl p-3 shadow-carte ring-1 transition-colors duration-500 sm:p-3.5',
-        sombre ? 'bg-[#0f2f35] ring-white/10' : 'bg-white ring-slate-200/80',
+        sombre ? 'bg-[#12243F] ring-white/10' : 'bg-white ring-slate-200/80',
       )}
       style={{ borderLeft: `4px solid ${sombre ? '#ff1f5a' : couleur}` }}
     >

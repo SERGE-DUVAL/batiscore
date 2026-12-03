@@ -168,7 +168,7 @@ describe('Messages aux copropriétaires (§ 7, point 6)', () => {
 })
 
 describe('Vote probable en AG (§ 5.5)', () => {
-  it('sans argumentaire 0 tantième, avec BatiScore la majorité de l’article 25', () => {
+  it('sans argumentaire 0 tantième, avec CasaScore la majorité de l’article 25', () => {
     for (const mode of ['classique', 'benefice', 'solidaire'] as ModeRepartition[]) {
       const v = votesProbables(contexte('lilas', mode))
       expect(v.sans.pour).toBe(0)

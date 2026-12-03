@@ -73,12 +73,12 @@ export default function Chargement() {
   const adresse = b.codePostal ? adresseComplete(b) : b.adresse
 
   return (
-    <section className="relative isolate min-h-[calc(100svh-3.5rem)] overflow-hidden bg-[#0a3337] text-white">
+    <section className="relative isolate min-h-[calc(100svh-3.5rem)] overflow-hidden bg-[#13253D] text-white">
       <style>{`
         @keyframes batiscore-balayage { 0% { transform: translateY(-8px); } 100% { transform: translateY(150px); } }
         @keyframes batiscore-fenetre { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
       `}</style>
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-teal-950 via-[#0d3f45] to-slate-950" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-teal-950 via-[#1A314F] to-slate-950" />
       <div aria-hidden className="absolute -right-56 -top-56 -z-10 h-[608px] w-[608px]" style={{ background: halo(ORANGE, 0.2) }} />
       <div aria-hidden className="absolute -bottom-64 -left-48 -z-10 h-[588px] w-[588px]" style={{ background: halo(GLACIER, 0.2) }} />
 
@@ -88,11 +88,11 @@ export default function Chargement() {
 
           <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-teal-200 sm:mt-5">Analyse de l’immeuble en cours</p>
           <h1 className="mt-1.5 text-balance font-display text-2xl font-bold leading-tight sm:text-3xl lg:text-[2.1rem]">{adresse}</h1>
-          <p className="mt-1.5 text-sm text-white/70">BatiScore croise 7 sources de données pour calculer votre score climat.</p>
+          <p className="mt-1.5 text-sm text-white/70">CasaScore croise 7 sources de données pour calculer votre score climat.</p>
 
           <div className="mt-4 w-full sm:mt-6">
             <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-white/75">
-              <span>Calcul du BatiScore</span>
+              <span>Calcul du CasaScore</span>
               <span className="tabular-nums">{Math.round(progression)} %</span>
             </div>
             <div
@@ -204,23 +204,23 @@ function Scanner() {
       <svg viewBox="0 0 140 160" className="relative h-[104px] w-[91px] overflow-visible sm:h-[142px] sm:w-[124px]">
         <defs>
           <linearGradient id="batiscore-faisceau" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5eead4" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#5eead4" stopOpacity="0.55" />
-            <stop offset="1" stopColor="#5eead4" stopOpacity="0" />
+            <stop offset="0" stopColor="#8FA8C4" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#8FA8C4" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#8FA8C4" stopOpacity="0" />
           </linearGradient>
           <clipPath id="batiscore-immeuble">
             <rect x="16" y="14" width="96" height="136" rx="3" />
           </clipPath>
         </defs>
         {/* Soleil et flocon : chaleur et froid */}
-        <circle cx="122" cy="16" r="9" fill="#fb923c" opacity="0.9" />
-        <circle cx="122" cy="16" r="14" fill="#fb923c" opacity="0.18" />
-        <g stroke="#93cffb" strokeWidth="1.6" strokeLinecap="round" opacity="0.9">
+        <circle cx="122" cy="16" r="9" fill="#C2717D" opacity="0.9" />
+        <circle cx="122" cy="16" r="14" fill="#C2717D" opacity="0.18" />
+        <g stroke="#98BBDA" strokeWidth="1.6" strokeLinecap="round" opacity="0.9">
           <path d="M8 40v14M1 47h14M3 42l10 10M13 42 3 52" />
         </g>
         {/* Immeuble */}
-        <rect x="16" y="14" width="96" height="136" rx="3" fill="rgba(255,255,255,0.06)" stroke="#5eead4" strokeWidth="1.6" />
-        <rect x="12" y="10" width="104" height="5" rx="1.5" fill="#5eead4" opacity="0.8" />
+        <rect x="16" y="14" width="96" height="136" rx="3" fill="rgba(255,255,255,0.06)" stroke="#8FA8C4" strokeWidth="1.6" />
+        <rect x="12" y="10" width="104" height="5" rx="1.5" fill="#8FA8C4" opacity="0.8" />
         {fenetres.map(([x, y, k], i) => (
           <rect
             key={i}
@@ -229,17 +229,17 @@ function Scanner() {
             width="14"
             height="9"
             rx="1.5"
-            fill="#ccfbf1"
+            fill="#DCE5EF"
             style={{ animation: `batiscore-fenetre 2.4s ease-in-out ${k * 0.35}s infinite` }}
           />
         ))}
-        <rect x="56" y="134" width="16" height="16" rx="1.5" fill="#5eead4" opacity="0.5" />
-        <line x1="0" y1="150" x2="140" y2="150" stroke="#5eead4" strokeWidth="1.2" opacity="0.6" />
+        <rect x="56" y="134" width="16" height="16" rx="1.5" fill="#8FA8C4" opacity="0.5" />
+        <line x1="0" y1="150" x2="140" y2="150" stroke="#8FA8C4" strokeWidth="1.2" opacity="0.6" />
         {/* Faisceau de balayage */}
         <g clipPath="url(#batiscore-immeuble)">
           <g style={{ animation: 'batiscore-balayage 1.25s ease-in-out infinite alternate' }}>
             <rect x="10" y="0" width="110" height="26" fill="url(#batiscore-faisceau)" />
-            <line x1="10" y1="13" x2="120" y2="13" stroke="#99f6e4" strokeWidth="1.4" />
+            <line x1="10" y1="13" x2="120" y2="13" stroke="#BACBDD" strokeWidth="1.4" />
           </g>
         </g>
       </svg>

@@ -110,7 +110,7 @@ export default function Assureur() {
       />
 
       <Encadre ton="juridique" titre="Portefeuille fictif de démonstration">
-        Les 25 copropriétés sont simulées (aucune donnée client). Seul le 12 rue des Lilas est recalculé en direct par le moteur BatiScore, avec le
+        Les 25 copropriétés sont simulées (aucune donnée client). Seul le 12 rue des Lilas est recalculé en direct par le moteur CasaScore, avec le
         plan de travaux et les paramètres de financement choisis dans l’appli. Tous les montants sont des estimations.
       </Encadre>
 
@@ -227,7 +227,7 @@ export default function Assureur() {
       <CadreAnalyse
         id="assureur-lettres"
         numero={2}
-        titre="Répartition des copropriétés par lettre BatiScore"
+        titre="Répartition des copropriétés par lettre CasaScore"
         question="Une case par copropriété, rangée sous sa lettre. Case pleine = travaux votés en AG."
       >
         <UnitesLettres copros={copros} idMisEnAvant={ID_DEMO} />
@@ -258,7 +258,7 @@ export default function Assureur() {
       >
         <BarresRisques copros={copros} />
         <PiedAnalyse
-          source="Portefeuille simulé (cahier § 7 point 15) ; 12 rue des Lilas calculé par le moteur BatiScore (§ 5.6, bilanAssureur)."
+          source="Portefeuille simulé (cahier § 7 point 15) ; 12 rue des Lilas calculé par le moteur CasaScore (§ 5.6, bilanAssureur)."
           limites="Données fictives : elles illustrent la méthode, pas un vrai portefeuille. Sinistres évités = risques pondérés couverts par les travaux, sur 15 ans."
         />
       </CadreAnalyse>

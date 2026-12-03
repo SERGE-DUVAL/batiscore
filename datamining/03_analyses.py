@@ -4,7 +4,7 @@
 1. Tendance climatique 1990-2050 : régression linéaire, pente par décennie, bande d'incertitude entre modèles.
 2. Clustering des immeubles (K-means, k entre 3 et 6 choisi par la méthode du coude et le score de silhouette),
    profils nommés, immeubles « jumeaux » de l'immeuble de démonstration (5 plus proches voisins).
-3. Classement de vulnérabilité : score BatiScore appliqué à tous les immeubles de la commune.
+3. Classement de vulnérabilité : score CasaScore appliqué à tous les immeubles de la commune.
 4. Sécheresse et sinistres : frise des arrêtés CatNat et lien avec les étés secs (corrélation).
 5. Valeur verte locale : prix au m² par classe DPE (DVF + BDNB), sinon chiffre national cité.
 
@@ -488,9 +488,9 @@ def figure_classement(a: dict[str, Any], b: dict[str, Any]) -> str:
              f"{a['nom']}\nscore {fr(c['score_demo'])} — plus vulnérable\nque {fr(c['pourcentage_moins_vulnerables'], 0)} % des immeubles", fontsize=8, color=ROUGE)
     for seuil in (20, 40, 55, 70):
         ax2.axvline(seuil, color=GRIS, lw=0.8, ls=":")
-    ax2.set_title("Scores BatiScore 2025 (0 = très bon, 100 = très mauvais)", fontsize=11)
+    ax2.set_title("Scores CasaScore 2025 (0 = très bon, 100 = très mauvais)", fontsize=11)
     ax2.set_xlabel("Score 2025")
-    fig.text(0.01, 0.01, "Score BatiScore appliqué à chaque immeuble BDNB avec des règles d’approximation (voir méthodologie). "
+    fig.text(0.01, 0.01, "Score CasaScore appliqué à chaque immeuble BDNB avec des règles d’approximation (voir méthodologie). "
              "Climat : projections Open-Meteo réelles ; Geominnov : simulé.", fontsize=7, color=GRIS)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     chemin = FIGURES / "05_classement_vulnerabilite.png"
@@ -871,7 +871,7 @@ def phrases(a: dict[str, Any], clim, bat, cat, dvf) -> dict[str, str]:
     if bat:
         c = bat["classement"]
         p["clusters"] = (
-            f"Parmi {bat['n']} immeubles collectifs de {a['commune']}, BatiScore distingue {bat['k']} profils. L’immeuble de la démo "
+            f"Parmi {bat['n']} immeubles collectifs de {a['commune']}, CasaScore distingue {bat['k']} profils. L’immeuble de la démo "
             f"appartient au profil « {bat['nom_cluster_demo']} ». Ses 5 immeubles jumeaux sont listés : leurs copropriétés ont les mêmes "
             f"problèmes, et peuvent partager leurs solutions."
         )

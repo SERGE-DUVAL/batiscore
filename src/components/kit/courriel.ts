@@ -28,7 +28,7 @@ export function corpsCourriel({ c, lettreAvant, lettreApres, phraseAvenir, risqu
     '',
     `Je souhaite inscrire à l’ordre du jour de la prochaine assemblée générale un projet de travaux d’adaptation de l’immeuble au climat (${adresseComplete(c.b)}).`,
     '',
-    'En bref (estimations BatiScore, à confirmer par devis) :',
+    'En bref (estimations CasaScore, à confirmer par devis) :',
     `- Note climat de l’immeuble : ${lettreAvant} aujourd’hui, ${lettreApres} avec le plan. ${phraseAvenir}`,
     `- Travaux collectifs : ${eur(c.budget.collectif)} ; aides estimées : ${eur(c.aides.total)} ; reste à répartir : ${eur(c.net)}.`,
     `- Ne rien faire : environ ${eur(risquesPonderes)} de risques pondérés sur 15 ans.`,

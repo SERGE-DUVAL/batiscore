@@ -54,7 +54,7 @@ export default function SelecteurVue({
       aria-label="Vue du jumeau 3D"
       className={cx(
         'relative grid grid-cols-4 rounded-2xl p-1 ring-1 ring-inset transition-colors duration-500',
-        technique ? 'bg-[#163a40] ring-white/10' : 'bg-slate-100 ring-slate-200',
+        technique ? 'bg-[#182C4A] ring-white/10' : 'bg-slate-100 ring-slate-200',
       )}
     >
       <span
@@ -99,7 +99,7 @@ export default function SelecteurVue({
                   className={cx(
                     'absolute -right-2.5 -top-2 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold leading-none text-white shadow ring-2 sm:hidden',
                     c.ton === 'rouge' ? 'bg-[#ff1f5a]' : 'bg-amber-500',
-                    technique ? 'ring-[#163a40]' : 'ring-slate-100',
+                    technique ? 'ring-[#182C4A]' : 'ring-slate-100',
                   )}
                   title={c.titre}
                 >

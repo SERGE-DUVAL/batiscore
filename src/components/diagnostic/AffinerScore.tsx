@@ -14,12 +14,12 @@ const LETTRES_DPE: Dpe[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
 
 /** Couleurs officielles de l'étiquette DPE, avec un texte lisible (contraste AA). */
 const COULEURS_DPE: Record<Dpe, { fond: string; texte: string }> = {
-  A: { fond: '#009C6D', texte: '#0f172a' },
-  B: { fond: '#52B153', texte: '#0f172a' },
-  C: { fond: '#78BD76', texte: '#0f172a' },
-  D: { fond: '#F4E70F', texte: '#0f172a' },
-  E: { fond: '#F0B40F', texte: '#0f172a' },
-  F: { fond: '#EB8235', texte: '#0f172a' },
+  A: { fond: '#009C6D', texte: '#2E2B28' },
+  B: { fond: '#52B153', texte: '#2E2B28' },
+  C: { fond: '#78BD76', texte: '#2E2B28' },
+  D: { fond: '#F4E70F', texte: '#2E2B28' },
+  E: { fond: '#F0B40F', texte: '#2E2B28' },
+  F: { fond: '#EB8235', texte: '#2E2B28' },
   G: { fond: '#D7221F', texte: '#ffffff' },
 }
 

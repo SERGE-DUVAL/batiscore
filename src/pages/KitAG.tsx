@@ -30,7 +30,7 @@ import { useImmeuble } from '../hooks'
 import { lien } from '../router'
 import { useBatiScore } from '../store'
 import type { Risques } from '../types'
-import { BadgeProvenance, Bouton, couleurRisque, cx, EchelleLettres, Estimation, LienBouton, PastilleLettre } from '../ui'
+import { BadgeProvenance, Bouton, couleurRisque, couleurRisqueTexte, cx, EchelleLettres, Estimation, IconeCasa, LienBouton, PastilleLettre } from '../ui'
 
 /** Style d'impression propre au kit : seul le document est imprimé, une feuille par page A4. */
 const STYLE_IMPRESSION = `
@@ -97,7 +97,7 @@ export default function KitAG() {
   }, [b, lots, travaux, affinage, f])
 
   const date = dateFr(aujourdhuiIso())
-  const pied = `BatiScore · Kit AG · ${adresseComplete(b)} · ${date}`
+  const pied = `CasaScore · Kit AG · ${adresseComplete(b)} · ${date}`
   const porteur = c.maya ? (c.maya.lot.porteuse ? `${c.maya.lot.nom} (lot ${c.maya.lot.numero})` : `le copropriétaire du lot ${c.maya.lot.numero}`) : 'un copropriétaire'
   const mailto = lienCourriel({ c, lettreAvant: d.lettre, lettreApres: d.lettreApres, phraseAvenir: d.phrase, risquesPonderes: d.inaction.pondere })
   const prov = b.provenance ?? {}
@@ -138,14 +138,10 @@ export default function KitAG() {
           <header className="kit-bloc">
             <div className="flex items-start justify-between gap-3 rounded-lg bg-gradient-to-r from-teal-700 to-teal-600 px-3.5 py-3 text-white">
               <div className="flex items-center gap-2.5">
-                <span className="rounded-lg bg-white px-1.5 py-1">
-                  <span className="grid h-7 w-7 place-items-center rounded-[30%] font-display text-base font-bold text-white" style={{ background: 'linear-gradient(135deg, #038141 0%, #85BB2F 30%, #FECB02 55%, #EE8100 78%, #E63E11 100%)', textShadow: '0 1px 2px rgba(0,0,0,.45)' }}>
-                    B
-                  </span>
-                </span>
+                <IconeCasa taille={36} inverse />
                 <div>
                   <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-teal-100">Kit pour l’assemblée générale</p>
-                  <p className="font-display text-[15px] font-bold leading-tight">BatiScore</p>
+                  <p className="font-display text-[15px] font-bold leading-tight">CasaScore</p>
                 </div>
               </div>
               <div className="text-right text-[10.5px] leading-tight text-teal-50">
@@ -158,7 +154,7 @@ export default function KitAG() {
               {adresseComplete(b)} · {b.nbLogements} logements · construit en {b.annee} · RDC + {b.niveaux} étages
             </p>
             <p className="mt-0.5 text-[11.5px] text-slate-500">
-              Dossier préparé par {porteur} avec BatiScore. Tous les montants sont des estimations à confirmer par devis.
+              Dossier préparé par {porteur} avec CasaScore. Tous les montants sont des estimations à confirmer par devis.
             </p>
           </header>
 
@@ -231,7 +227,7 @@ export default function KitAG() {
                           </span>
                         </span>
                         <span className="text-right text-[11px] tabular-nums">
-                          <strong style={{ color: couleurRisque(avant) }}>{Math.round(avant)}</strong>
+                          <strong style={{ color: couleurRisqueTexte(avant) }}>{Math.round(avant)}</strong>
                           <span className="text-slate-400"> → </span>
                           <strong className="text-teal-700">{Math.round(apres)}</strong>
                         </span>
@@ -601,7 +597,7 @@ export default function KitAG() {
               </li>
               {c.modes[c.mode].voteAvec.adopte && (
                 <li>
-                  <strong className="text-slate-900">Adhésion estimée par BatiScore :</strong> environ {nombre(c.modes[c.mode].voteAvec.pour)}/1000 tantièmes favorables quand
+                  <strong className="text-slate-900">Adhésion estimée par CasaScore :</strong> environ {nombre(c.modes[c.mode].voteAvec.pour)}/1000 tantièmes favorables quand
                   chacun connaît ses chiffres (majorité de l’article 25 : {HYPOTHESES.majoriteArticle25 + 1}/1000).
                 </li>
               )}

@@ -1,5 +1,5 @@
 /**
- * Application BatiScore : en-tête (logo, adresse, « Je suis : copropriétaire / assureur »), bandeau canicule,
+ * Application CasaScore : en-tête (logo, adresse, « Je suis : copropriétaire / assureur »), bandeau canicule,
  * stepper du parcours, écran courant (navigation par hash) et pied de page avec « Réinitialiser la démo ».
  */
 import { Activity, BarChart3, Building2, ChevronRight, RotateCcw, ScanLine, ShieldCheck, ThermometerSun } from 'lucide-react'
@@ -66,7 +66,7 @@ function Entete() {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-3 sm:px-5">
-        <a href={lien('accueil')} className="shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" aria-label="BatiScore, accueil">
+        <a href={lien('accueil')} className="shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" aria-label="CasaScore, accueil">
           <Logo taille={30} />
         </a>
         {!accueil && (
@@ -193,7 +193,7 @@ function PiedDePage() {
         <div className="flex items-start gap-3">
           <Logo taille={22} avecTexte={false} />
           <p>
-            <strong className="font-semibold text-slate-700">BatiScore</strong> — projet FC Impactant × Geominnov — démo, données simulées, chiffres
+            <strong className="font-semibold text-slate-700">CasaScore</strong> — projet FC Impactant × Geominnov — démo, données simulées, chiffres
             indicatifs.{' '}
             <a href={lien('donnees')} className="font-medium text-teal-700 underline-offset-2 hover:underline">
               Sources et méthodes
@@ -234,13 +234,13 @@ export default function App() {
 
   useEffect(() => {
     const titres: Partial<Record<Route, string>> = {
-      accueil: 'BatiScore — votre immeuble est-il prêt pour 2050 ?',
-      diagnostic: 'Diagnostic — BatiScore',
-      jumeau: 'Jumeau 3D — BatiScore',
-      plan: 'Plan et budget — BatiScore',
-      'kit-ag': 'Kit AG — BatiScore',
+      accueil: 'CasaScore — votre immeuble est-il prêt pour 2050 ?',
+      diagnostic: 'Diagnostic — CasaScore',
+      jumeau: 'Jumeau 3D — CasaScore',
+      plan: 'Plan et budget — CasaScore',
+      'kit-ag': 'Kit AG — CasaScore',
     }
-    document.title = titres[route] ?? `${ETAPES.find((e) => e.route === route)?.libelle ?? 'BatiScore'} — BatiScore`
+    document.title = titres[route] ?? `${ETAPES.find((e) => e.route === route)?.libelle ?? 'CasaScore'} — CasaScore`
   }, [route])
 
   const pleinEcran = SANS_STEPPER.includes(route)

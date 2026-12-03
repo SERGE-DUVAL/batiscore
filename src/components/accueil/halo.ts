@@ -2,8 +2,8 @@
  * Halo lumineux décoratif des grands bandeaux sombres : un dégradé radial plutôt qu'un flou CSS (filter: blur),
  * car le flou est très coûteux à redessiner sur les machines sans accélération graphique.
  */
-export const ORANGE = '#f97316'
-export const GLACIER = '#3b94f2'
+export const ORANGE = '#AD5260'
+export const GLACIER = '#5181B1'
 
 function rgb(hex: string): string {
   const h = hex.replace('#', '')

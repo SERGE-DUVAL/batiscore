@@ -1,5 +1,5 @@
 /**
- * État global de BatiScore (zustand), sauvegardé dans le localStorage.
+ * État global de CasaScore (zustand), sauvegardé dans le localStorage.
  * Le stockage est entouré de try/catch : navigation privée, quota plein ou stockage bloqué
  * ne doivent jamais faire planter la démo (cahier § 3).
  */

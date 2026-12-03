@@ -54,9 +54,9 @@ const CSS = `
 
 /* --- Invitation de l'arrivée --- */
 @keyframes jm-appel {
-  0%   { box-shadow: 0 0 0 0 rgba(255,61,127,.55), 0 12px 32px rgba(15,23,42,.28); }
-  70%  { box-shadow: 0 0 0 18px rgba(255,61,127,0), 0 12px 32px rgba(15,23,42,.28); }
-  100% { box-shadow: 0 0 0 0 rgba(255,61,127,0), 0 12px 32px rgba(15,23,42,.28); }
+  0%   { box-shadow: 0 0 0 0 rgba(255,61,127,.55), 0 12px 32px rgba(46, 43, 40,.28); }
+  70%  { box-shadow: 0 0 0 18px rgba(255,61,127,0), 0 12px 32px rgba(46, 43, 40,.28); }
+  100% { box-shadow: 0 0 0 0 rgba(255,61,127,0), 0 12px 32px rgba(46, 43, 40,.28); }
 }
 .jm-appel { animation: jm-appel 1.9s ease-out infinite; }
 @keyframes jm-cible { from { transform: translate(-50%,-50%) scale(.55); opacity: .9; } to { transform: translate(-50%,-50%) scale(2.1); opacity: 0; } }
@@ -73,18 +73,18 @@ const CSS = `
 .jm-barre::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 24px; height: 24px; margin-top: calc((var(--jm-h, 28px) - 24px) / 2);
-  border-radius: 9999px; background: #fff; border: 5px solid var(--jm-pouce, #0d9488);
-  box-shadow: 0 0 0 5px var(--jm-halo, rgba(13,148,136,.25)), 0 2px 8px rgba(15,23,42,.35);
+  border-radius: 9999px; background: #fff; border: 5px solid var(--jm-pouce, #2F5079);
+  box-shadow: 0 0 0 5px var(--jm-halo, rgba(47, 80, 121,.25)), 0 2px 8px rgba(46, 43, 40,.35);
   transition: transform .12s ease, box-shadow .12s ease;
 }
 .jm-barre::-moz-range-thumb {
-  width: 14px; height: 14px; border-radius: 9999px; background: #fff; border: 5px solid var(--jm-pouce, #0d9488);
-  box-shadow: 0 0 0 5px var(--jm-halo, rgba(13,148,136,.25)), 0 2px 8px rgba(15,23,42,.35);
+  width: 14px; height: 14px; border-radius: 9999px; background: #fff; border: 5px solid var(--jm-pouce, #2F5079);
+  box-shadow: 0 0 0 5px var(--jm-halo, rgba(47, 80, 121,.25)), 0 2px 8px rgba(46, 43, 40,.35);
 }
 .jm-barre:hover::-webkit-slider-thumb { transform: scale(1.08); }
 .jm-barre:active::-webkit-slider-thumb { transform: scale(1.16); }
-.jm-barre:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #14b8a6, 0 2px 8px rgba(15,23,42,.35); }
-.jm-barre:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #14b8a6; }
+.jm-barre:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #46678E, 0 2px 8px rgba(46, 43, 40,.35); }
+.jm-barre:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #46678E; }
 
 /* --- Barres d'intensité (zones, usure) : elles suivent la barre des années --- */
 .jm-jauge { transition: width .25s ease-out, background-color .25s ease-out; }

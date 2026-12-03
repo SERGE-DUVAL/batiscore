@@ -1,5 +1,5 @@
 /**
- * Données de démonstration de BatiScore (cahier des charges § 4).
+ * Données de démonstration de CasaScore (cahier des charges § 4).
  *
  * ⚠️ Tout ce qui est ici est SIMULÉ, sauf mention contraire : ce sont les valeurs du cahier des charges.
  * Les vraies données publiques (Géorisques, Open-Meteo, BDNB, DVF) sont chargées à part
@@ -25,10 +25,10 @@ import type {
 export const ANNEES: Annee[] = [2025, 2030, 2050]
 
 export const SCENARIOS: Array<{ id: Scenario; nom: string; court: string; emoji: string; couleur: string }> = [
-  { id: 'canicule', nom: 'Canicule', court: 'Canicule', emoji: '🔥', couleur: '#EE8100' },
-  { id: 'froid', nom: 'Grand froid', court: 'Froid', emoji: '❄️', couleur: '#3b94f2' },
-  { id: 'secheresse', nom: 'Sécheresse / fissures', court: 'Fissures', emoji: '🏚', couleur: '#a16207' },
-  { id: 'orage', nom: 'Orage / grêle', court: 'Orage', emoji: '⛈', couleur: '#6366f1' },
+  { id: 'canicule', nom: 'Canicule', court: 'Canicule', emoji: '🔥', couleur: '#9B3D4A' },
+  { id: 'froid', nom: 'Grand froid', court: 'Froid', emoji: '❄️', couleur: '#5181B1' },
+  { id: 'secheresse', nom: 'Sécheresse / fissures', court: 'Fissures', emoji: '🏚', couleur: '#8B631C' },
+  { id: 'orage', nom: 'Orage / grêle', court: 'Orage', emoji: '⛈', couleur: '#8068A1' },
 ]
 
 // ---------------------------------------------------------------------------

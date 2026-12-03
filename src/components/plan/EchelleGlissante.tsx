@@ -17,7 +17,7 @@ const BORNES: number[] = [0, SEUILS.A, SEUILS.B, SEUILS.C, SEUILS.D, 100]
 
 /** Couleur du texte sur une pastille (le jaune C demande un texte sombre). */
 function encre(l: Lettre): string {
-  return l === 'C' ? '#3f3a00' : '#ffffff'
+  return l === 'B' || l === 'C' || l === 'D' ? '#2E2B28' : '#ffffff'
 }
 
 const NB = LETTRES.length
@@ -149,7 +149,7 @@ function useTrajet(de: number, a: number, delai: number): EtatCurseur {
 // Confettis (une seule salve, discrète)
 // ---------------------------------------------------------------------------
 
-const COULEURS_CONFETTIS = ['#85BB2F', '#14b8a6', '#038141', '#fb923c', '#60b3f7', '#fde047']
+const COULEURS_CONFETTIS = ['#8DB255', '#46678E', '#3F8E5F', '#C2717D', '#6F9BC6', '#E7C782']
 
 function Confettis() {
   const conteneur = useRef<HTMLDivElement>(null)

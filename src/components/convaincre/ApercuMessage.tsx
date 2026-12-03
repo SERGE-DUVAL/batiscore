@@ -109,10 +109,10 @@ export default function ApercuMessage({
         aria-hidden
       />
       <div
-        className={cx('-rotate-[0.6deg] overflow-y-auto rounded-md px-5 py-5 shadow-[0_10px_25px_-8px_rgba(15,23,42,0.25)] ring-1 ring-amber-900/10', hauteurMax)}
+        className={cx('-rotate-[0.6deg] overflow-y-auto rounded-md px-5 py-5 shadow-[0_10px_25px_-8px_rgba(46, 43, 40,0.25)] ring-1 ring-amber-900/10', hauteurMax)}
         style={{
           backgroundColor: '#fffdf4',
-          backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 25px, rgba(13, 148, 136, 0.13) 25px, rgba(13, 148, 136, 0.13) 26px)',
+          backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 25px, rgba(47, 80, 121, 0.13) 25px, rgba(47, 80, 121, 0.13) 26px)',
           backgroundPosition: '0 12px',
         }}
       >

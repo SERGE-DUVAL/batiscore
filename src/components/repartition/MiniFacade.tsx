@@ -9,11 +9,11 @@ import { cx } from '../../ui'
 
 /** Couleurs : −30 % (paie nettement moins) → 0 (comme en classique) → +30 % (paie nettement plus). */
 const ARRETS: Array<[number, string]> = [
-  [-0.3, '#0f766e'],
-  [-0.12, '#5eead4'],
-  [0, '#e2e8f0'],
-  [0.12, '#fdba74'],
-  [0.3, '#c2410c'],
+  [-0.3, '#1F3A5F'],
+  [-0.12, '#8FA8C4'],
+  [0, '#E8DDCC'],
+  [0.12, '#D99CA4'],
+  [0.3, '#82323E'],
 ]
 
 export function couleurEcart(ecart: number, reference: number): string {

@@ -402,7 +402,7 @@ export default function Donnees() {
                   <TrendingUp size={20} className="text-rose-600" aria-hidden /> Où se place l’immeuble à {commune} ?
                 </span>
               }
-              question="Le score BatiScore appliqué à tous les immeubles collectifs de la zone : distribution A–E et rang de l’immeuble."
+              question="Le score CasaScore appliqué à tous les immeubles collectifs de la zone : distribution A–E et rang de l’immeuble."
               actions={
                 <Segmented
                   ariaLabel="Zone du classement"
@@ -422,12 +422,12 @@ export default function Donnees() {
                   distribution={zone === 'commune' ? classement.distribution : classement.distribution_1km}
                   lettreMiseEnAvant={classement.lettre_demo}
                   libelleMiseEnAvant={nomDemo}
-                  ariaLabel={`Nombre d’immeubles par lettre BatiScore, ${zone === 'commune' ? `à ${commune}` : 'à moins de 1 km'}`}
+                  ariaLabel={`Nombre d’immeubles par lettre CasaScore, ${zone === 'commune' ? `à ${commune}` : 'à moins de 1 km'}`}
                 />
               </div>
               {phrases.classement && <CeQueCaVeutDire className="mt-4">{phrases.classement}</CeQueCaVeutDire>}
               <PiedAnalyse
-                source={`Score BatiScore (§ 5 du cahier) recalculé pour chaque immeuble de la BDNB, climat ${classement.source_climat}.`}
+                source={`Score CasaScore (§ 5 du cahier) recalculé pour chaque immeuble de la BDNB, climat ${classement.source_climat}.`}
                 date={c.dates.bdnb ?? c.date_extraction}
                 provenance={pBdnb}
                 limites={`Hypothèses quand la donnée manque : ${classement.hypotheses}`}

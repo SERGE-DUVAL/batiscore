@@ -2,7 +2,7 @@
  * Écran « Convaincre les copropriétaires » (cahier § 7 point 6, § 5.5 et § 4 bis).
  * Une carte par lot avec son profil et son vote probable ; pour le lot choisi, un message généré selon son profil,
  * avec SES chiffres (°C avant/après, mensualité, gain de valeur, part du coût de l'inaction), dans le ton et le
- * format choisis ; compteur « Votes probables : sans argumentaire / avec BatiScore » en tantièmes.
+ * format choisis ; compteur « Votes probables : sans argumentaire / avec CasaScore » en tantièmes.
  */
 import { ArrowRight, Info } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'

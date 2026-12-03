@@ -59,14 +59,14 @@ export default function Indicateurs({ b, annee, synthese }: { b: Immeuble; annee
         icone={<ThermometerSun size={14} className="text-red-500" aria-hidden />}
         valeur={degres(tMax)}
         ton={tMax >= 35 ? 'alerte' : 'chaud'}
-        detail={`en canicule ${annee}, sans travaux · calcul BatiScore`}
+        detail={`en canicule ${annee}, sans travaux · calcul CasaScore`}
       />
       <Stat
         libelle="Heures de surchauffe"
         icone={<Clock size={14} className="text-orange-500" aria-hidden />}
         valeur={`${nombre(synthese.heuresSurchauffeMax)} h`}
         ton="chaud"
-        detail="par été au-dessus de 26 °C, logement le plus chaud · calcul BatiScore"
+        detail="par été au-dessus de 26 °C, logement le plus chaud · calcul CasaScore"
       />
       <Stat
         libelle="Sinistres du quartier"

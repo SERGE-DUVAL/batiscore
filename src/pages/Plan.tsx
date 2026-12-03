@@ -200,7 +200,7 @@ export default function Plan() {
             <p className="text-[11px] font-bold uppercase tracking-wider text-teal-100">Prochaine étape</p>
             <h2 className="mt-1 font-display text-2xl font-bold">Convaincre les copropriétaires</h2>
             <p className="mt-1 max-w-xl text-sm leading-relaxed text-teal-50">
-              BatiScore prépare un message pour chaque voisin, avec ses propres chiffres : degrés gagnés, mensualité, valeur de son logement.
+              CasaScore prépare un message pour chaque voisin, avec ses propres chiffres : degrés gagnés, mensualité, valeur de son logement.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 lg:shrink-0 lg:flex-nowrap">

@@ -68,7 +68,7 @@ export function AvantApres({
       aria-label="Avant ou après les travaux"
       className={cx(
         'inline-flex rounded-2xl p-1 shadow-lg ring-1 backdrop-blur-md',
-        sombre ? 'bg-[#0b2328]/75 ring-white/15' : 'bg-white/90 ring-black/5',
+        sombre ? 'bg-[#0E1B2D]/75 ring-white/15' : 'bg-white/90 ring-black/5',
       )}
     >
       <button

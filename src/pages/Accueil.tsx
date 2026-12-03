@@ -58,9 +58,9 @@ export default function Accueil() {
       {/* Promesse                                                            */}
       {/* ------------------------------------------------------------------ */}
       {/* Pas d'overflow-hidden ici : la liste des suggestions d'adresse doit pouvoir dépasser du bandeau. */}
-      <section className="relative isolate z-10 bg-[#0a3337] text-white">
+      <section className="relative isolate z-10 bg-[#13253D] text-white">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-teal-950 via-[#0d3f45] to-slate-950" />
+          <div className="absolute inset-0 bg-gradient-to-br from-teal-950 via-[#1A314F] to-slate-950" />
           <div className="absolute -right-56 -top-64 h-[688px] w-[688px]" style={{ background: halo(ORANGE, 0.25) }} />
           <div className="absolute -bottom-72 -left-56 h-[648px] w-[648px]" style={{ background: halo(GLACIER, 0.25) }} />
           <div
@@ -129,12 +129,12 @@ export default function Accueil() {
       {/* ------------------------------------------------------------------ */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20" aria-labelledby="titre-benefices">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">Pourquoi BatiScore</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">Pourquoi CasaScore</p>
           <h2 id="titre-benefices" className="mt-1 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
             De l’inquiétude à la décision collective
           </h2>
           <p className="mt-2 text-[15px] text-slate-600">
-            Les outils existants informent sur les risques. BatiScore aide la copropriété à décider ensemble, chiffres à l’appui.
+            Les outils existants informent sur les risques. CasaScore aide la copropriété à décider ensemble, chiffres à l’appui.
           </p>
         </div>
 
@@ -192,7 +192,7 @@ export default function Accueil() {
               De vraies données publiques, à votre adresse
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
-              Sol argileux, catastrophes naturelles, climat futur, bâtiment, prix de vente : BatiScore interroge les bases publiques. Règle
+              Sol argileux, catastrophes naturelles, climat futur, bâtiment, prix de vente : CasaScore interroge les bases publiques. Règle
               d’or : l’IA ne fabrique jamais un chiffre.
             </p>
             <p className="mt-5 text-sm font-semibold text-slate-800">Chaque chiffre affiche sa provenance :</p>
@@ -268,7 +268,7 @@ export default function Accueil() {
               <button
                 type="button"
                 onClick={revenirAuChamp}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-5 font-bold text-slate-950 shadow-lg shadow-orange-500/20 transition hover:from-amber-300 hover:to-orange-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-teal-800"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-bordeaux px-5 font-bold text-white shadow-lg shadow-bordeaux/30 transition hover:bg-bordeaux-fonce focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-teal-800"
               >
                 Tester mon adresse <ArrowRight size={18} aria-hidden />
               </button>
@@ -317,11 +317,11 @@ function Benefice({
   )
 }
 
-/** Vote simulé en AG de l'immeuble de démo : sans argumentaire, puis avec BatiScore (seuil : plus de 500/1000). */
+/** Vote simulé en AG de l'immeuble de démo : sans argumentaire, puis avec CasaScore (seuil : plus de 500/1000). */
 function VoteExemple({ sans, avec, adopte }: { sans: number; avec: number; adopte: boolean }) {
   const lignes = [
     { libelle: 'Sans argumentaire', valeur: sans, couleur: 'bg-slate-400' },
-    { libelle: 'Avec BatiScore', valeur: avec, couleur: 'bg-gradient-to-r from-teal-500 to-teal-600' },
+    { libelle: 'Avec CasaScore', valeur: avec, couleur: 'bg-gradient-to-r from-teal-500 to-teal-600' },
   ]
   return (
     <div>
@@ -351,7 +351,7 @@ function VoteExemple({ sans, avec, adopte }: { sans: number; avec: number; adopt
       <p className="mt-2.5 flex items-center justify-between text-xs text-slate-500">
         <span>Majorité : plus de 500</span>
         {adopte && (
-          <span className="rounded-full bg-teal-600 px-2 py-0.5 font-semibold text-white">Vote adopté avec BatiScore</span>
+          <span className="rounded-full bg-teal-600 px-2 py-0.5 font-semibold text-white">Vote adopté avec CasaScore</span>
         )}
       </p>
     </div>

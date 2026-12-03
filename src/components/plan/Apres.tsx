@@ -205,12 +205,12 @@ export function CarteThermometres({
 // ---------------------------------------------------------------------------
 
 const TRAVAUX_VISIBLES: Array<{ id: SolutionId; texte: string; couleur: string }> = [
-  { id: 'c1', texte: 'Isolant sous le toit', couleur: '#facc15' },
-  { id: 'c2', texte: 'Toit blanc qui renvoie le soleil', couleur: '#f8fafc' },
-  { id: 'c3', texte: 'Brise-soleil sur la façade sud', couleur: '#94a3b8' },
-  { id: 'c4', texte: 'Arbres et pelouse dans la cour', couleur: '#22c55e' },
-  { id: 'c5', texte: 'Colonne d’eau isolée', couleur: '#9ca3af' },
-  { id: 'c6', texte: 'Anneau de drainage', couleur: '#3b82f6' },
+  { id: 'c1', texte: 'Isolant sous le toit', couleur: '#E8B84A' },
+  { id: 'c2', texte: 'Toit blanc qui renvoie le soleil', couleur: '#FBF6EE' },
+  { id: 'c3', texte: 'Brise-soleil sur la façade sud', couleur: '#A99E8F' },
+  { id: 'c4', texte: 'Arbres et pelouse dans la cour', couleur: '#5F8C70' },
+  { id: 'c5', texte: 'Colonne d’eau isolée', couleur: '#A99E8F' },
+  { id: 'c6', texte: 'Anneau de drainage', couleur: '#5181B1' },
 ]
 
 export function Carte3D({ b, lots, travaux }: { b: Immeuble; lots: Lot[]; travaux: SolutionId[] }) {

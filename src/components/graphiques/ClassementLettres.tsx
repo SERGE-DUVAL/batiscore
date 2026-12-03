@@ -10,7 +10,7 @@ import type { Lettre } from '../../types'
 import { BulleGraphique, type LigneBulle } from './elements'
 import { borner, cheminBarre, cheminEtoile, COULEURS, echelle, nb, positionDans, useLargeur, useToucherDehors } from './outils'
 
-const TEXTE_SUR_LETTRE: Record<Lettre, string> = { A: '#fff', B: '#1a2e05', C: '#3f3a00', D: '#fff', E: '#fff' }
+const TEXTE_SUR_LETTRE: Record<Lettre, string> = { A: '#fff', B: '#2E2B28', C: '#2E2B28', D: '#2E2B28', E: '#fff' }
 
 /** Bornes de score de chaque lettre (A < 20 ≤ B < 40 ≤ C < 55 ≤ D < 70 ≤ E). */
 export function bornesLettre(l: Lettre): [number, number] {

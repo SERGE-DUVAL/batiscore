@@ -51,7 +51,7 @@ export function EtiquetteCouche({
     <group ref={groupe}>
       <Html zIndexRange={[60, 50]} style={{ pointerEvents: 'none' }}>
         <div
-          className="w-max max-w-[230px] rounded-xl bg-[#0b2328]/90 px-2.5 py-1.5 text-white shadow-lg ring-1 ring-white/15 backdrop-blur-sm"
+          className="w-max max-w-[230px] rounded-xl bg-[#0E1B2D]/90 px-2.5 py-1.5 text-white shadow-lg ring-1 ring-white/15 backdrop-blur-sm"
           style={{ transform: survol ? 'translate(14px, calc(-100% - 10px))' : 'translate(calc(-100% - 10px), -50%)' }}
         >
           <p className="text-[12.5px] font-semibold leading-tight">{def.nom}</p>
@@ -102,7 +102,7 @@ export function ValeursNiveau({
         {() => (
           <span
             title={valeurs.map((v) => v.libelle).join(' · ')}
-            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0b2328]/80 px-2 py-px font-semibold tabular-nums text-white ring-1 ring-white/15 ${
+            className={`flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0E1B2D]/80 px-2 py-px font-semibold tabular-nums text-white ring-1 ring-white/15 ${
               compact ? 'text-[9.5px]' : 'text-[10.5px]'
             }`}
           >
@@ -129,7 +129,7 @@ export function EtiquetteArgile({ b, provenance, compact }: { b: Immeuble; prove
       <LigneAppel visible compact={compact} couche="sol" pastille={false} cleMesure={`argile|${b.argile}|${compact}|${provenance?.type ?? ''}`}>
         {(cote) => (
           <div className={`flex flex-col gap-0.5 ${cote === 1 ? 'items-start' : 'items-end'}`} style={{ pointerEvents: 'auto' }}>
-            <span className={`whitespace-nowrap rounded-md bg-[#0b2328]/70 px-1.5 py-0.5 font-semibold text-[#e8fbf6] ${compact ? 'text-[10px]' : 'text-[11.5px]'}`}>
+            <span className={`whitespace-nowrap rounded-md bg-[#0E1B2D]/70 px-1.5 py-0.5 font-semibold text-[#e8fbf6] ${compact ? 'text-[10px]' : 'text-[11.5px]'}`}>
               Argile · aléa {b.argile}
             </span>
             <BadgeProvenance p={provenance} compact className="!px-1.5 !py-0 !text-[9.5px]" />
@@ -148,7 +148,7 @@ export function EtiquetteIsolant({ y, apres, ajoute, compact }: { y: number; apr
     <group position={[-DIM.L * 0.45, y, DIM.P]}>
       <LigneAppel visible compact={compact} couche="isolant" pastille={false} cleMesure={`${texte}|${compact}`}>
         {() => (
-          <span className={`block whitespace-nowrap rounded-md bg-[#0b2328]/70 px-1.5 py-0.5 font-semibold ${couleur} ${compact ? 'text-[10px]' : 'text-[11.5px]'}`}>
+          <span className={`block whitespace-nowrap rounded-md bg-[#0E1B2D]/70 px-1.5 py-0.5 font-semibold ${couleur} ${compact ? 'text-[10px]' : 'text-[11.5px]'}`}>
             {texte}
           </span>
         )}

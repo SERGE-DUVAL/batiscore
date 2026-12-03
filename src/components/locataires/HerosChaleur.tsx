@@ -46,7 +46,7 @@ function AccrocheSurlignee({ texte }: { texte: string }) {
 
 /** Couleur du thermomètre « sans travaux » : orange, rouge au-delà de 33 °C (contraste AA en grand texte). */
 function couleurChaleur(t: number): string {
-  return t >= 33 ? '#dc2626' : '#ea580c'
+  return t >= 33 ? '#B63C2F' : '#9B3D4A'
 }
 
 export default function HerosChaleur({
@@ -139,14 +139,14 @@ export default function HerosChaleur({
                       {ecartDegres(ecart)}
                     </span>
                   </div>
-                  <Thermometre valeur={avec} libelle="Avec les travaux" couleur="#0d9488" hauteur={170} />
+                  <Thermometre valeur={avec} libelle="Avec les travaux" couleur="#2F5079" hauteur={170} />
                 </>
               ) : (
                 <p className="max-w-[11rem] self-center pb-10 text-sm text-slate-600">Le thermomètre « avec travaux » apparaîtra dès qu’un plan sera retenu.</p>
               )}
             </div>
             <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
-              <span className="font-semibold">Calcul BatiScore à partir de :</span>
+              <span className="font-semibold">Calcul CasaScore à partir de :</span>
               <span className="inline-flex items-center gap-1">
                 projections climatiques <BadgeProvenance p={b.provenance?.jours35} compact />
               </span>

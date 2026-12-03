@@ -86,7 +86,7 @@ export default function ApresTravaux() {
 
   const gainChaud = d.temp ? d.temp.avant2050 - d.temp.apres2050 : 0
   const texteMessage = [
-    `Bonne nouvelle pour le ${adresseComplete(b)} : avec les travaux, notre immeuble ${progres ? `passe de ${d.lAvant} à ${d.lApres}` : `reste ${d.lApres}, en mieux`} (score climat BatiScore).`,
+    `Bonne nouvelle pour le ${adresseComplete(b)} : avec les travaux, notre immeuble ${progres ? `passe de ${d.lAvant} à ${d.lApres}` : `reste ${d.lApres}, en mieux`} (score climat CasaScore).`,
     d.temp && d.chaud && gainChaud > 0.05
       ? `En canicule vers 2050, le logement le plus chaud (${d.chaud.numero}) passerait de ${degres(d.temp.avant2050)} à ${degres(d.temp.apres2050)}.`
       : '',

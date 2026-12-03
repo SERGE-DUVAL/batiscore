@@ -100,7 +100,7 @@ export default function Diagnostic() {
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <EchelleLettres lettre={l} libelle={`Score climat BatiScore en ${annee}`} />
+              <EchelleLettres lettre={l} libelle={`Score climat CasaScore en ${annee}`} />
               <div>
                 <p className="font-display text-5xl font-bold leading-none tabular-nums text-slate-900">
                   {Math.round(score)}

@@ -1,5 +1,5 @@
 /**
- * Composants d'interface partagés de BatiScore (cahier § 9) : sobres, accessibles (contrastes AA, aria-label),
+ * Composants d'interface partagés de CasaScore (cahier § 9) : sobres, accessibles (contrastes AA, aria-label),
  * pensés pour le mobile d'abord. Tous les écrans s'appuient sur eux pour garder une interface cohérente.
  */
 import { Check, Copy, HelpCircle, MessageCircle, X } from 'lucide-react'
@@ -12,7 +12,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-import { COULEURS_LETTRES, LETTRES } from './engine'
+import { COULEURS_LETTRES, LETTRES, TEXTE_SUR_LETTRE } from './engine'
 import { eur, jjmm } from './format'
 import type { Lettre, Provenance } from './types'
 
@@ -25,26 +25,31 @@ export function cx(...classes: Array<string | false | null | undefined>): string
 // Identité
 // ---------------------------------------------------------------------------
 
-/** Logo : « B » dans une pastille dégradée du vert au rouge, et le nom en Space Grotesk. */
+/**
+ * Pictogramme CasaScore : une maison crème sur un carré bleu nuit, la porte en bordeaux
+ * (même dessin que public/favicon.svg). `inverse` : carré crème et maison bleu nuit, pour les fonds sombres.
+ */
+export function IconeCasa({ taille = 32, inverse = false, className }: { taille?: number; inverse?: boolean; className?: string }) {
+  const fond = inverse ? '#FBF6EE' : '#1F3A5F'
+  const trait = inverse ? '#1F3A5F' : '#FBF6EE'
+  return (
+    <svg width={taille} height={taille} viewBox="0 0 64 64" className={cx('shrink-0', className)} aria-hidden focusable="false">
+      <rect width="64" height="64" rx="15" fill={fond} />
+      <path d="M13 31.5 32 15l19 16.5" fill="none" stroke={trait} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M19.5 28v18.5a3.5 3.5 0 0 0 3.5 3.5h18a3.5 3.5 0 0 0 3.5-3.5V28" fill="none" stroke={trait} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M27 52.5V39a5 5 0 0 1 10 0v13.5z" fill="#9B3D4A" />
+    </svg>
+  )
+}
+
+/** Logo : le pictogramme maison et le nom en Space Grotesk, « Casa » en bleu nuit et « Score » en bordeaux. */
 export function Logo({ taille = 32, avecTexte = true, clair = false }: { taille?: number; avecTexte?: boolean; clair?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2" aria-label="BatiScore">
-      <span
-        className="grid place-items-center rounded-[30%] font-display font-bold text-white shadow-sm"
-        style={{
-          width: taille,
-          height: taille,
-          fontSize: taille * 0.58,
-          background: 'linear-gradient(135deg, #038141 0%, #85BB2F 30%, #FECB02 55%, #EE8100 78%, #E63E11 100%)',
-          textShadow: '0 1px 2px rgba(0, 0, 0, 0.45)',
-        }}
-        aria-hidden
-      >
-        B
-      </span>
+    <span className="inline-flex items-center gap-2" aria-label="CasaScore">
+      <IconeCasa taille={taille} inverse={clair} />
       {avecTexte && (
-        <span className={cx('font-display font-bold tracking-tight', clair ? 'text-white' : 'text-slate-900')} style={{ fontSize: taille * 0.62 }}>
-          Bati<span className="text-teal-600">Score</span>
+        <span className={cx('font-display font-bold tracking-tight', clair ? 'text-white' : 'text-teal-700')} style={{ fontSize: taille * 0.62 }}>
+          Casa<span className={clair ? 'text-sable' : 'text-bordeaux'}>Score</span>
         </span>
       )}
     </span>
@@ -123,13 +128,15 @@ export function Section({ titre, sousTitre, children, id, className }: { titre?:
 
 type VarianteBouton = 'primaire' | 'secondaire' | 'fantome' | 'danger' | 'orange' | 'sombre'
 
+// Palette CasaScore : l'action principale est en bordeaux, la confiance (actions secondaires) en bleu nuit.
 const VARIANTES: Record<VarianteBouton, string> = {
-  primaire: 'bg-teal-600 text-white hover:bg-teal-700 focus-visible:ring-teal-500 shadow-sm',
-  secondaire: 'bg-white text-slate-800 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus-visible:ring-teal-500',
+  primaire: 'bg-bordeaux text-white hover:bg-bordeaux-fonce focus-visible:ring-bordeaux shadow-sm',
+  secondaire: 'bg-white text-teal-800 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus-visible:ring-teal-500',
   fantome: 'bg-transparent text-slate-700 hover:bg-slate-100 focus-visible:ring-teal-500',
   danger: 'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500 shadow-sm',
-  orange: 'bg-orange-500 text-white hover:bg-orange-600 focus-visible:ring-orange-400 shadow-sm',
-  sombre: 'bg-slate-900 text-white hover:bg-slate-800 focus-visible:ring-slate-500 shadow-sm',
+  // Appel à l'action sur fond sombre (accueil) : même bordeaux, cerné de clair pour se détacher du bleu nuit
+  orange: 'bg-bordeaux text-white ring-1 ring-inset ring-white/25 hover:bg-bordeaux-fonce focus-visible:ring-sable shadow-md',
+  sombre: 'bg-teal-800 text-white hover:bg-teal-900 focus-visible:ring-teal-400 shadow-sm',
 }
 
 export function Bouton({
@@ -360,7 +367,7 @@ export function Curseur({
         value={valeur}
         onChange={(e) => onChange(Number(e.target.value))}
         className="curseur-batiscore h-2 w-full cursor-pointer appearance-none rounded-full"
-        style={{ background: `linear-gradient(to right, #0d9488 ${pctRempli}%, ${sombre ? 'rgba(255,255,255,.25)' : '#e2e8f0'} ${pctRempli}%)` }}
+        style={{ background: `linear-gradient(to right, #2F5079 ${pctRempli}%, ${sombre ? 'rgba(255,255,255,.25)' : '#E8DDCC'} ${pctRempli}%)` }}
         aria-valuetext={format(valeur)}
       />
       {aide && <p className={cx('mt-1 text-xs', sombre ? 'text-white/70' : 'text-slate-500')}>{aide}</p>}
@@ -548,11 +555,10 @@ export const DEFINITIONS = {
 
 /** Pastille d'une lettre A–E à ses couleurs. */
 export function PastilleLettre({ lettre, taille = 36, className }: { lettre: Lettre; taille?: number; className?: string }) {
-  const sombre = lettre === 'C'
   return (
     <span
       className={cx('inline-grid shrink-0 place-items-center rounded-lg font-display font-bold', className)}
-      style={{ width: taille, height: taille, fontSize: taille * 0.55, background: COULEURS_LETTRES[lettre], color: sombre ? '#3f3a00' : '#fff' }}
+      style={{ width: taille, height: taille, fontSize: taille * 0.55, background: COULEURS_LETTRES[lettre], color: TEXTE_SUR_LETTRE[lettre] }}
       aria-label={`Note ${lettre}`}
     >
       {lettre}
@@ -565,7 +571,7 @@ export function EchelleLettres({
   lettre,
   compacte = false,
   className,
-  libelle = 'Score climat BatiScore',
+  libelle = 'Score climat CasaScore',
 }: {
   lettre: Lettre
   compacte?: boolean
@@ -590,7 +596,7 @@ export function EchelleLettres({
               width: actif ? h * 1.25 : h * 0.82,
               height: h,
               background: COULEURS_LETTRES[l],
-              color: l === 'C' ? '#3f3a00' : '#fff',
+              color: TEXTE_SUR_LETTRE[l],
               fontSize: actif ? h * 0.62 : h * 0.38,
               opacity: actif ? 1 : 0.55,
             }}
@@ -607,12 +613,20 @@ export function EchelleLettres({
 // Jauges et indicateurs
 // ---------------------------------------------------------------------------
 
-/** Couleur d'un score de risque 0–100 (vert → rouge). */
+/** Couleur d'un score de risque 0–100 (vert → rouge), prise sur l'échelle A–E : pour les remplissages. */
 export function couleurRisque(v: number): string {
-  if (v < 30) return '#16a34a'
-  if (v < 55) return '#eab308'
-  if (v < 75) return '#f97316'
-  return '#dc2626'
+  if (v < 30) return COULEURS_LETTRES.A
+  if (v < 55) return COULEURS_LETTRES.C
+  if (v < 75) return COULEURS_LETTRES.D
+  return COULEURS_LETTRES.E
+}
+
+/** Même échelle en plus foncé, lisible en texte sur fond clair (contraste AA). */
+export function couleurRisqueTexte(v: number): string {
+  if (v < 30) return '#2F6B47'
+  if (v < 55) return '#8B631C'
+  if (v < 75) return '#A8561F'
+  return '#963126'
 }
 
 /** Jauge en demi-cercle d'un score 0–100, avec aria-label (cahier § 9). */
@@ -642,7 +656,7 @@ export function Jauge({
   return (
     <div className="flex flex-col items-center text-center" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v)} aria-label={`${libelle} : ${Math.round(v)} sur 100`}>
       <svg width={taille} height={taille * 0.62} viewBox="0 0 100 62" aria-hidden>
-        <path d="M8 54 A42 42 0 0 1 92 54" fill="none" stroke="#e2e8f0" strokeWidth="9" strokeLinecap="round" />
+        <path d="M8 54 A42 42 0 0 1 92 54" fill="none" stroke="#E8DDCC" strokeWidth="9" strokeLinecap="round" />
         {apres !== undefined && (
           <path d="M8 54 A42 42 0 0 1 92 54" fill="none" stroke={couleurRisque(apres)} strokeOpacity={0.45} strokeWidth="9" strokeLinecap="round" strokeDasharray={arc(Math.max(0, Math.min(100, apres)))} />
         )}
@@ -655,7 +669,7 @@ export function Jauge({
           strokeDasharray={arc(v)}
           style={{ transition: 'stroke-dasharray .6s ease' }}
         />
-        <text x="50" y="50" textAnchor="middle" className="font-display" fontSize="20" fontWeight="700" fill="#0f172a">
+        <text x="50" y="50" textAnchor="middle" className="font-display" fontSize="20" fontWeight="700" fill="#2E2B28">
           {Math.round(v)}
         </text>
       </svg>
@@ -669,7 +683,7 @@ export function Jauge({
 }
 
 /** Barre horizontale 0–100. */
-export function BarreProgression({ valeur, couleur = '#0d9488', hauteur = 8, ariaLabel, fond = '#e2e8f0' }: { valeur: number; couleur?: string; hauteur?: number; ariaLabel?: string; fond?: string }) {
+export function BarreProgression({ valeur, couleur = '#2F5079', hauteur = 8, ariaLabel, fond = '#E8DDCC' }: { valeur: number; couleur?: string; hauteur?: number; ariaLabel?: string; fond?: string }) {
   const v = Math.max(0, Math.min(100, valeur))
   return (
     <div className="w-full overflow-hidden rounded-full" style={{ height: hauteur, background: fond }} role="progressbar" aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} aria-label={ariaLabel}>
@@ -782,7 +796,7 @@ export function BarreComparative({
 // Personnes
 // ---------------------------------------------------------------------------
 
-const COULEURS_AVATAR = ['#0d9488', '#f97316', '#3b94f2', '#8b5cf6', '#e11d48', '#16a34a', '#ca8a04', '#0891b2']
+const COULEURS_AVATAR = ['#2F5079', '#AD5260', '#5181B1', '#8068A1', '#9B3D4A', '#4A7259', '#B07F22', '#3F6B99']
 
 /** Initiales d'un nom (« M. Bernard » → « B », « Famille Roche » → « R », « Inès et Hugo » → « IH »). */
 export function initiales(nom: string): string {
@@ -942,7 +956,7 @@ export function Thermometre({
     return () => window.clearTimeout(t)
   }, [valeur])
   const p = Math.max(0, Math.min(1, (affiche - min) / (max - min)))
-  const c = couleur ?? (valeur >= 33 ? '#dc2626' : valeur >= 29 ? '#f97316' : valeur >= 26 ? '#eab308' : '#16a34a')
+  const c = couleur ?? (valeur >= 33 ? COULEURS_LETTRES.E : valeur >= 29 ? COULEURS_LETTRES.D : valeur >= 26 ? COULEURS_LETTRES.C : COULEURS_LETTRES.A)
   return (
     <div className="flex flex-col items-center gap-2" role="img" aria-label={`${typeof libelle === 'string' ? libelle + ' : ' : ''}${valeur.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} °C`}>
       <div className="relative" style={{ width: 44, height: hauteur }}>

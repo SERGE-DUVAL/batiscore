@@ -1,5 +1,5 @@
 """
-Pipeline complet du datamining BatiScore (CRISP-DM) : `npm run datamining`.
+Pipeline complet du datamining CasaScore (CRISP-DM) : `npm run datamining`.
 
   1. 01_collecte.py      — données publiques réelles, mises en cache dans datamining/raw/
   2. 02_preparation.py   — nettoyage, imputation, valeurs aberrantes, indicateurs

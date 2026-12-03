@@ -82,7 +82,7 @@ export default function PanneauEtat({
         </div>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden>
-        <div className="jm-jauge h-full rounded-full" style={{ width: `${Math.max(2, u)}%`, background: 'linear-gradient(90deg, #f59e0b, #ea580c 55%, #dc2626)' }} />
+        <div className="jm-jauge h-full rounded-full" style={{ width: `${Math.max(2, u)}%`, background: 'linear-gradient(90deg, #E8B84A, #E08A3D 55%, #CF4A3B)' }} />
       </div>
 
       <p className="mt-3 text-sm leading-relaxed text-slate-700">{phrase(constats, an, apres)}</p>

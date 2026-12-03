@@ -101,7 +101,7 @@ export function AnnexeFissures({ mesures, max = 6 }: { mesures: MesureFissure[];
       <p className="mt-1 text-[10px] leading-snug text-slate-500">
         {lignes.length > visibles.length ? `${lignes.length - visibles.length} mesure(s) plus ancienne(s) non affichée(s). ` : ''}
         {alertes > 0 ? `${alertes} alerte(s) : fissure élargie de plus de 0,5 mm en 3 mois. ` : ''}
-        Scanner de fissures BatiScore (photo + pièce de monnaie pour l’échelle) : estimation automatique, qui ne remplace pas l’avis d’un expert en structure.
+        Scanner de fissures CasaScore (photo + pièce de monnaie pour l’échelle) : estimation automatique, qui ne remplace pas l’avis d’un expert en structure.
       </p>
     </div>
   )

@@ -220,7 +220,7 @@ export default function Scenes({
           <span
             className={cx(
               'inline-flex animate-apparition items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold shadow-flottant ring-1 backdrop-blur',
-              versTechnique ? 'bg-[#0b2328]/85 text-white ring-plan-menthe/40' : 'bg-white/90 text-slate-800 ring-black/5',
+              versTechnique ? 'bg-[#0E1B2D]/85 text-white ring-plan-menthe/40' : 'bg-white/90 text-slate-800 ring-black/5',
             )}
           >
             <span className={cx('h-4 w-4 animate-spin rounded-full border-2 border-t-transparent', versTechnique ? 'border-plan-menthe' : 'border-teal-600')} />

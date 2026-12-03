@@ -14,7 +14,7 @@ const PETITES_GRADUATIONS = [2035, 2045]
 
 function rgba(hex: string, a: number): string {
   const n = parseInt(hex.slice(1, 7), 16)
-  if (!Number.isFinite(n)) return `rgba(13, 148, 136, ${a})`
+  if (!Number.isFinite(n)) return `rgba(47, 80, 121, ${a})`
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`
 }
 
@@ -128,7 +128,7 @@ export default function BarreAnnees({
         'relative grid shrink-0 place-items-center rounded-full shadow-md transition duration-150 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
         carte ? 'h-11 w-11' : 'h-9 w-9',
         sombre
-          ? 'bg-plan-menthe text-[#0b2328] focus-visible:ring-plan-menthe focus-visible:ring-offset-[#0b2328]'
+          ? 'bg-plan-menthe text-[#0E1B2D] focus-visible:ring-plan-menthe focus-visible:ring-offset-[#0E1B2D]'
           : 'bg-slate-900 text-white focus-visible:ring-teal-500',
       )}
     >
@@ -147,7 +147,7 @@ export default function BarreAnnees({
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-3 top-1/2 h-2.5 -translate-y-1/2 rounded-full"
-        style={{ background: sombre ? 'rgba(255,255,255,.16)' : '#e2e8f0', boxShadow: sombre ? 'inset 0 1px 2px rgba(0,0,0,.35)' : 'inset 0 1px 2px rgba(15,23,42,.12)' }}
+        style={{ background: sombre ? 'rgba(255,255,255,.16)' : '#E8DDCC', boxShadow: sombre ? 'inset 0 1px 2px rgba(0,0,0,.35)' : 'inset 0 1px 2px rgba(46, 43, 40,.12)' }}
       >
         <div
           className="absolute inset-y-0 left-0 rounded-full"
@@ -165,14 +165,14 @@ export default function BarreAnnees({
             style={{
               left: `${positionAnnee(g) * 100}%`,
               height: PETITES_GRADUATIONS.includes(g) ? 5 : 8,
-              background: g <= v ? 'rgba(255,255,255,.75)' : sombre ? 'rgba(255,255,255,.35)' : 'rgba(15,23,42,.22)',
+              background: g <= v ? 'rgba(255,255,255,.75)' : sombre ? 'rgba(255,255,255,.35)' : 'rgba(46, 43, 40,.22)',
             }}
           />
         ))}
         {repere && repere.annee > ANNEE_MIN && repere.annee < ANNEE_MAX && (
           <span
             className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] ring-2"
-            style={{ left: `${positionAnnee(repere.annee) * 100}%`, background: repere.couleur, ['--tw-ring-color' as string]: sombre ? '#0b2328' : '#fff' }}
+            style={{ left: `${positionAnnee(repere.annee) * 100}%`, background: repere.couleur, ['--tw-ring-color' as string]: sombre ? '#0E1B2D' : '#fff' }}
           />
         )}
       </div>
@@ -269,7 +269,7 @@ export default function BarreAnnees({
       aria-label="Barre des années"
       className={cx(
         'flex items-center gap-2 rounded-2xl py-1.5 pl-1.5 pr-2 shadow-lg ring-1 backdrop-blur-md sm:gap-2.5',
-        sombre ? 'bg-[#0b2328]/75 text-white ring-white/15' : 'bg-white/90 text-slate-900 ring-black/5',
+        sombre ? 'bg-[#0E1B2D]/75 text-white ring-white/15' : 'bg-white/90 text-slate-900 ring-black/5',
         className,
       )}
     >

@@ -164,7 +164,7 @@ export default function NuageClusters({ points, demo, jumeaux, detailsJumeaux, p
               { cle: { forme: 'point', couleur: couleurProfil(cible.profil) }, valeur: p.annee_mediane, libelle: 'année médiane' },
               { valeur: `${nb(p.hauteur_mediane, 1)} m`, libelle: `de haut, ${nb(p.logements_median)} logements (médianes)` },
               { valeur: `DPE ${p.dpe_median}`, libelle: `argile ${ARGILE[p.argile_mediane] ?? '?'} (médianes)` },
-              { valeur: `${nb(p.score_moyen, 1)} / 100`, libelle: 'score BatiScore moyen' },
+              { valeur: `${nb(p.score_moyen, 1)} / 100`, libelle: 'score CasaScore moyen' },
             ]
           : [{ valeur: '—', libelle: 'profil inconnu' }],
         note: p?.nom,

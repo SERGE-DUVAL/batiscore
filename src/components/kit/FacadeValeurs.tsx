@@ -10,13 +10,13 @@ import { cx } from '../../ui'
 /** Texte lisible sur une couleur de fond (noir ou blanc selon la luminance). */
 function texteSur(fond: string): string {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(fond)
-  if (!m) return '#0f172a'
+  if (!m) return '#2E2B28'
   const [r, g, b] = [m[1], m[2], m[3]].map((h) => {
     const c = parseInt(h, 16) / 255
     return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
   })
   const l = 0.2126 * r + 0.7152 * g + 0.0722 * b
-  return l > 0.36 ? '#0f172a' : '#ffffff'
+  return l > 0.36 ? '#2E2B28' : '#ffffff'
 }
 
 export function texteValeur(scenario: Scenario, v: number): string {

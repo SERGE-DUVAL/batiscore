@@ -11,27 +11,27 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
 export const COULEURS = {
-  encre: '#0f172a', // slate-900 : valeurs, titres
-  encre2: '#334155', // slate-700 : droites de tendance
-  texte2: '#475569', // slate-600 : libellés secondaires
-  texte3: '#64748b', // slate-500 : graduations (contraste 4,8:1)
-  grille: '#e2e8f0', // slate-200 : grille, filet
-  axe: '#cbd5e1', // slate-300 : ligne de base
-  zone: '#f8fafc', // slate-50 : fond de la zone « projections »
-  gris: '#94a3b8', // slate-400 : marques de contexte
-  grisClair: '#cbd5e1',
-  teal: '#0d9488',
-  tealFonce: '#0f766e',
-  chaleur: '#ea580c',
-  nuits: '#be123c',
-  froid: '#2576e6',
-  secheresse: '#a16207',
-  simule: '#7c3aed',
-  etoile: '#f59e0b',
+  encre: '#2E2B28', // slate-900 : valeurs, titres
+  encre2: '#4A4540', // slate-700 : droites de tendance
+  texte2: '#5C564F', // slate-600 : libellés secondaires
+  texte3: '#746C62', // slate-500 : graduations (contraste 4,8:1)
+  grille: '#E8DDCC', // slate-200 : grille, filet
+  axe: '#D3C6B2', // slate-300 : ligne de base
+  zone: '#FBF6EE', // slate-50 : fond de la zone « projections »
+  gris: '#A99E8F', // slate-400 : marques de contexte
+  grisClair: '#D3C6B2',
+  teal: '#2F5079',
+  tealFonce: '#1F3A5F',
+  chaleur: '#9B3D4A',
+  nuits: '#82323E',
+  froid: '#3F6B99',
+  secheresse: '#8B631C',
+  simule: '#6A548B',
+  etoile: '#D29F33',
 } as const
 
 /** Couleurs des profils d'immeubles (clusters), dans un ordre fixe : la couleur suit le profil, jamais son rang. */
-export const COULEURS_PROFILS = ['#0d9488', '#4f46e5', '#d97706', '#e11d48', '#0891b2', '#65a30d'] as const
+export const COULEURS_PROFILS = ['#1F3A5F', '#9B3D4A', '#D29F33', '#5F8C70', '#8068A1', '#5181B1'] as const
 
 export function couleurProfil(id: number): string {
   const n = COULEURS_PROFILS.length

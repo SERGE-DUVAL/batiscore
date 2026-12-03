@@ -1,5 +1,5 @@
 /**
- * Types partagés de BatiScore.
+ * Types partagés de CasaScore.
  * Tout le vocabulaire métier est en français, comme l'interface.
  */
 

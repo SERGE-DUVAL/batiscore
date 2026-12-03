@@ -378,8 +378,8 @@ export const DUREE_ECLATEMENT = 1.2
 
 /** Couleurs du style « plan technique » (référence reference-vue-eclatee.png). */
 export const PLAN = {
-  fondHaut: '#1f4a52',
-  fondBas: '#2b5c61',
+  fondHaut: '#1F3A5F',
+  fondBas: '#2A4D75',
   menthe: '#5fd3b5',
   /** Arêtes « en faute » : rose-rouge fluo (demande : problèmes plus visibles que sur la référence). */
   rose: '#ff3d7f',

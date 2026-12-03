@@ -177,7 +177,7 @@ export default function ComposeurMessage({
         ) : iaValide ? (
           <p className="flex items-start gap-1.5 text-xs leading-relaxed text-slate-500" role="status">
             <Info size={13} className="mt-0.5 shrink-0" aria-hidden />
-            {iaValide.raison ?? 'Texte modèle de l’appli.'} Les chiffres restent ceux du moteur BatiScore.
+            {iaValide.raison ?? 'Texte modèle de l’appli.'} Les chiffres restent ceux du moteur CasaScore.
           </p>
         ) : null}
 

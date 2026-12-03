@@ -1,8 +1,8 @@
-# BatiScore
+# CasaScore
 
 **Votre immeuble est-il prêt pour les étés… et les hivers qui arrivent ?**
 
-BatiScore donne à une copropriété une **note climat de A à E** pour aujourd'hui, 2030 et 2050, à partir de vraies données publiques (sol argileux, catastrophes naturelles, projections climatiques, bâtiment, prix).
+CasaScore donne à une copropriété une **note climat de A à E** pour aujourd'hui, 2030 et 2050, à partir de vraies données publiques (sol argileux, catastrophes naturelles, projections climatiques, bâtiment, prix).
 Sa différence : un **jumeau 3D multi-risques** de l'immeuble, avec une **vue éclatée « plan technique »** qui montre où il va céder (canicule, grand froid, sécheresse, orage) et ce que changent les travaux.
 Et surtout une **aide à la décision collective** : plan de travaux chiffré, « ne rien faire coûte plus cher », argumentaire pour chaque copropriétaire, Pacte des locataires, répartition, vote probable, financement par l'assureur et Kit AG prêt à imprimer.
 Bonus : scanner de fissures par IA (avec un mode manuel sans IA), alerte canicule de l'immeuble et page « Données et analyses » issue d'un vrai datamining.
@@ -119,14 +119,14 @@ Avant de commencer : ouvrez l'appli, cliquez sur **« Réinitialiser la démo »
 
 | # | Écran — ce que je clique | Ce que je dis (phrase clé) |
 |---|---|---|
-| 1 | **Accueil** → je tape « 12 rue des Lilas, Montreuil » (suggestions de la Base Adresse Nationale) → **« Obtenir mon BatiScore en 30 secondes »** | « Maya habite au 3e étage. Elle tape son adresse… BatiScore interroge en direct Géorisques, les projections climatiques de Météo-France, la base des bâtiments et les prix réels. » |
+| 1 | **Accueil** → je tape « 12 rue des Lilas, Montreuil » (suggestions de la Base Adresse Nationale) → **« Obtenir mon CasaScore en 30 secondes »** | « Maya habite au 3e étage. Elle tape son adresse… CasaScore interroge en direct Géorisques, les projections climatiques de Météo-France, la base des bâtiments et les prix réels. » |
 | 2 | **Diagnostic** : la grande échelle A–E, la frise 2025 → 2030 → 2050, les 4 jauges | « Son immeuble est noté **D** aujourd'hui. Si on ne fait rien, il passera **E vers 2039**. Et ce n'est pas qu'une note : sol argileux, 16 arrêtés de catastrophe naturelle dont 9 pour sécheresse — ce sont de vraies données, avec leur source. » |
 | 3 | **Jumeau 3D** → scénario **Canicule**, année **2050** → survol du 6e étage | « Regardez le 6e étage : **38,2 °C en 2050**. Chaque logement a sa température. » |
 | 4 | Scénario **Grand froid** → clic sur le point rouge de la colonne d'eau | « Passons en grand froid : la colonne d'eau gèle, **5 à 8 logements inondés pour 18 000 €**. La solution coûte **6 500 €**. » |
 | 5 | **Vue éclatée** (style plan technique) → curseur *Éclatement* → clic sur une zone rose qui pulse | « On ouvre l'immeuble comme une maquette : les taches roses montrent exactement où il va céder. Ici, le toit sans isolant. » |
 | 6 | Bouton **Avant / Après travaux** | « Avec le plan, le 6e étage passe de 38 à **30 °C**, et les zones de turbulence s'éteignent. » |
 | 7 | **Plan et budget** → section « Ne rien faire coûte plus cher » | « Le chiffre à retenir : **160 000 € contre 25 500 €**. Si les fondations bougent, c'est 160 000 € ; le drainage et le suivi des fissures coûtent 25 500 €. 1 € de prévention évite 6 € de dégâts. Au total, le plan passe l'immeuble de **D à B**. » |
-| 8 | **Convaincre** → carte de M. Bernard (6-A) puis d'un bailleur → ton / format → **Copier** | « Chaque copropriétaire reçoit un message avec **ses** chiffres : la santé pour M. Bernard au 6e, la loi Climat et le loyer pour le bailleur. Sans argumentaire, **0 tantième** vote pour ; avec BatiScore, **716 sur 1000** : le vote passe. » |
+| 8 | **Convaincre** → carte de M. Bernard (6-A) puis d'un bailleur → ton / format → **Copier** | « Chaque copropriétaire reçoit un message avec **ses** chiffres : la santé pour M. Bernard au 6e, la loi Climat et le loyer pour le bailleur. Sans argumentaire, **0 tantième** vote pour ; avec CasaScore, **716 sur 1000** : le vote passe. » |
 | 9 | **Locataires** → un locataire → **« J'adhère au Pacte »** | « Les locataires ne votent pas, mais ils parlent à leur propriétaire. Le Pacte leur montre leur logement en 2050 et leur donne un message prêt à envoyer. » |
 | 10 | **Répartition** → les 3 modes | « Trois façons de partager la facture : aux tantièmes, selon le bénéfice, ou solidaire. La jauge montre la majorité de l'article 25. » |
 | 11 | **Financement** → curseur de l'assureur | « L'assureur avance 40 % sans intérêt : chaque euro avancé évite environ **2 € de sinistres**. La prime reste stable. » |

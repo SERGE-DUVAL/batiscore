@@ -1,5 +1,5 @@
 /**
- * Moteur de calcul de BatiScore (cahier des charges § 5).
+ * Moteur de calcul de CasaScore (cahier des charges § 5).
  *
  * Fonctions PURES : mêmes entrées → mêmes sorties, aucun accès au réseau, au stockage ou à l'horloge.
  * Toutes les hypothèses chiffrées sont regroupées dans `HYPOTHESES` pour rester transparentes.
@@ -134,12 +134,15 @@ export const HYPOTHESES = {
 } as const
 
 export const COULEURS_LETTRES: Record<Lettre, string> = {
-  A: '#038141',
-  B: '#85BB2F',
-  C: '#FECB02',
-  D: '#EE8100',
-  E: '#E63E11',
+  A: '#3F8E5F',
+  B: '#8DB255',
+  C: '#E8B84A',
+  D: '#E08A3D',
+  E: '#CF4A3B',
 }
+
+/** Couleur du texte posé sur chaque lettre : foncé sur les teintes claires (B, C, D), blanc sur A et E (contraste suffisant). */
+export const TEXTE_SUR_LETTRE: Record<Lettre, string> = { A: '#FFFFFF', B: '#2E2B28', C: '#2E2B28', D: '#2E2B28', E: '#FFFFFF' }
 
 export const LETTRES: Lettre[] = ['A', 'B', 'C', 'D', 'E']
 
@@ -516,7 +519,7 @@ export function gainValeur(b: Immeuble, lot: Lot, travaux?: Travaux): number {
 
 /**
  * Score du logement (0–100) : moitié le score de l'immeuble, moitié la situation propre du logement
- * (chaleur en canicule pour 30 %, froid ressenti pour 20 %). Hypothèse BatiScore, non précisée par le cahier.
+ * (chaleur en canicule pour 30 %, froid ressenti pour 20 %). Hypothèse CasaScore, non précisée par le cahier.
  */
 export function scoreLot(b: Immeuble, lot: Lot, annee: Annee, travaux?: Travaux): number {
   const chaleur = borner(((tempCanicule(b, lot, annee, travaux) - 24) / (39 - 24)) * 100)
@@ -837,11 +840,11 @@ export interface OptionsVote {
 /**
  * Pour chaque lot, on compare un bénéfice perçu à l'effort demandé :
  * - sans argumentaire : °C gagnés × 350 + économie de chauffage annuelle × 1,5 ;
- * - avec l'argumentaire BatiScore, on ajoute : gain de valeur × 0,1 + part de l'inaction évitée × 0,1
+ * - avec l'argumentaire CasaScore, on ajoute : gain de valeur × 0,1 + part de l'inaction évitée × 0,1
  *   + loyer annuel protégé × 0,5 + climatiseur évité × 0,5 ;
  * - effort : à payer au départ + mensualité × 12 × 1,2 ;
  * - vote pour si bénéfice / effort ≥ 1,5. Majorité de l'article 25 : plus de 500/1000.
- * Hypothèses BatiScore (non précisées par le cahier) :
+ * Hypothèses CasaScore (non précisées par le cahier) :
  * - seuls les travaux COLLECTIFS (ceux qu'on vote) entrent dans les °C gagnés et l'économie de chauffage perçus :
  *   les gestes gratuits et les petits travaux chez soi se font sans vote ;
  * - un bailleur ne ressent ni la chaleur ni la facture de chauffage de son locataire : sans argumentaire,

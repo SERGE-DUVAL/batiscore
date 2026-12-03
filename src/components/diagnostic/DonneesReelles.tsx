@@ -129,11 +129,11 @@ export default function DonneesReelles({ b, base, annee }: { b: Immeuble; base: 
           {indisponibles.join(', ')} :{' '}
           {connue && dateCache ? (
             <>
-              BatiScore utilise leurs vraies données <strong>en cache du {jjmm(dateCache)}</strong>, enregistrées lors de la préparation de la
+              CasaScore utilise leurs vraies données <strong>en cache du {jjmm(dateCache)}</strong>, enregistrées lors de la préparation de la
               démo.
             </>
           ) : (
-            <>BatiScore utilise à la place des valeurs simulées, signalées par le badge « Simulé ».</>
+            <>CasaScore utilise à la place des valeurs simulées, signalées par le badge « Simulé ».</>
           )}
         </Encadre>
       )}

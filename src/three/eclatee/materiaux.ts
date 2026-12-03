@@ -93,7 +93,7 @@ export function geometrieFaces(boites: Boite[]): BufferGeometry {
   return g
 }
 
-/** Fond en dégradé #1f4a52 → #2b5c61 avec une lueur douce en bas à droite (comme la référence). */
+/** Fond en dégradé #1F3A5F → #2A4D75 avec une lueur douce en bas à droite (comme la référence). */
 export function textureFond(): CanvasTexture {
   const c = document.createElement('canvas')
   c.width = 512
@@ -111,8 +111,8 @@ export function textureFond(): CanvasTexture {
     g.fillStyle = lueur
     g.fillRect(0, 0, 512, 512)
     const ombre = g.createRadialGradient(60, 40, 0, 60, 40, 320)
-    ombre.addColorStop(0, 'rgba(15, 45, 52, 0.45)')
-    ombre.addColorStop(1, 'rgba(15, 45, 52, 0)')
+    ombre.addColorStop(0, 'rgba(20, 36, 60, 0.45)')
+    ombre.addColorStop(1, 'rgba(20, 36, 60, 0)')
     g.fillStyle = ombre
     g.fillRect(0, 0, 512, 512)
     // Léger grain contre les bandes du dégradé

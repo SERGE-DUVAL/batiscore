@@ -3,7 +3,7 @@
 
 Le rapport est entièrement généré à partir des résultats des étapes précédentes (public/data/*.json,
 datamining/raw/prep/_preparation.json, docs/figures/*.png) : aucun chiffre n'est saisi à la main.
-Mise en page : Calibri 11, titres numérotés, table des matières, en-tête « BatiScore — FC Impactant × Geominnov »,
+Mise en page : Calibri 11, titres numérotés, table des matières, en-tête « CasaScore — FC Impactant × Geominnov »,
 numéros de page.
 
 La table des matières est un vrai champ Word, pré-rempli avec des liens vers chaque titre ; Word propose de la
@@ -152,7 +152,7 @@ class Rapport:
             s.paragraph_format.left_indent = Cm(retrait)
             s.paragraph_format.space_after = Pt(3 if niveau == 1 else 1)
             s.font.bold = niveau == 1
-        code = st.add_style("Code BatiScore", WD_STYLE_TYPE.PARAGRAPH)
+        code = st.add_style("Code CasaScore", WD_STYLE_TYPE.PARAGRAPH)
         code.base_style = normal
         self._police(code, "Consolas")
         code.font.size = Pt(8)
@@ -169,7 +169,7 @@ class Rapport:
         s.different_first_page_header_footer = True  # pas d'en-tête sur la page de garde
         p = s.header.paragraphs[0]
         p.text = ""
-        r = p.add_run("BatiScore — FC Impactant × Geominnov")
+        r = p.add_run("CasaScore — FC Impactant × Geominnov")
         r.font.size = Pt(9)
         r.font.color.rgb = GRIS
         p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
@@ -361,7 +361,7 @@ class Rapport:
 
     def code(self, lignes: list[str]) -> None:
         for l in lignes:
-            p = self.doc.add_paragraph(style="Code BatiScore")
+            p = self.doc.add_paragraph(style="Code CasaScore")
             p.add_run(l)
             self._ombre(p._p.get_or_add_pPr(), "F1F5F9")
 
@@ -546,7 +546,7 @@ def construire(d: dict[str, Any]) -> Rapport:
     R._ombre(bandeau._p.get_or_add_pPr(), "0F766E")
     bandeau.paragraph_format.space_before = Pt(60)
     bandeau.paragraph_format.space_after = Pt(0)
-    r = bandeau.add_run(" BatiScore")
+    r = bandeau.add_run(" CasaScore")
     r.font.size = Pt(44)
     r.bold = True
     r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
@@ -556,7 +556,7 @@ def construire(d: dict[str, Any]) -> Rapport:
     r.font.size = Pt(15)
     r.font.color.rgb = RGBColor(0xCC, 0xFB, 0xF1)
     sous.paragraph_format.space_after = Pt(36)
-    R.para("Datamining et données du projet BatiScore", gras=True, taille=22, couleur=TEAL, apres=6)
+    R.para("Datamining et données du projet CasaScore", gras=True, taille=22, couleur=TEAL, apres=6)
     R.para("Rapport d’analyse des données publiques autour de l’immeuble de démonstration (12 rue des Lilas, Montreuil) "
            "et de deux immeubles de comparaison (Clamart, Versailles).", taille=12, couleur=ARDOISE, apres=40)
     for libelle, valeur in (
@@ -582,7 +582,7 @@ def construire(d: dict[str, Any]) -> Rapport:
 
     # ------------------------------------------------------------ 1. Résumé
     R.titre(1, "Résumé")
-    R.para(f"BatiScore aide une copropriété à passer de l’inquiétude à l’action face au climat. Ce rapport montre comment les "
+    R.para(f"CasaScore aide une copropriété à passer de l’inquiétude à l’action face au climat. Ce rapport montre comment les "
            f"**données publiques réelles** (Géorisques, BDNB, Open-Meteo, DVF, Base Adresse Nationale) justifient le score de "
            f"l’immeuble, révèlent des tendances et trouvent des immeubles comparables. Les données ont été extraites le "
            f"{date_fr(date_ext)} pour trois adresses de démonstration.")
@@ -700,7 +700,7 @@ def construire(d: dict[str, Any]) -> Rapport:
     R.titre(1, "Méthodologie CRISP-DM")
     R.para("Le projet suit les six étapes de la démarche CRISP-DM. Le pipeline est reproductible : npm run datamining lance "
            "datamining/run_all.py, qui enchaîne quatre scripts.")
-    R.tableau(["Étape CRISP-DM", "Dans BatiScore", "Script"], [
+    R.tableau(["Étape CRISP-DM", "Dans CasaScore", "Script"], [
         ["1. Compréhension du besoin", "Donner à Maya des arguments chiffrés et vérifiables ; montrer où et quand l’immeuble cède", "—"],
         ["2. Compréhension des données", "Inventaire des API, tests des URL et des paramètres, volumes, taux de remplissage", "01_collecte.py"],
         ["3. Préparation", "Nettoyage, imputation, valeurs aberrantes, indicateurs climatiques annuels, jointures", "02_preparation.py"],
@@ -749,7 +749,7 @@ def construire(d: dict[str, Any]) -> Rapport:
     R.tableau(["k", "Inertie intra-classe", "Silhouette"],
               [[c["k"], fr_ent(c["inertie"]), fr(c["silhouette"], 3)] for c in bat.get("coude", [])], [2, 5, 4],
               "Inertie et silhouette selon k (Montreuil)", taille=9)
-    R.titre(2, "Calcul du score BatiScore")
+    R.titre(2, "Calcul du score CasaScore")
     R.para("Principe : **risque = danger climatique × exposition × fragilité du bâtiment**. Cinq critères notés de 0 (très bon) à "
            "100 (très mauvais), pondérés, donnent un score converti en lettre : A < 20 ≤ B < 40 ≤ C < 55 ≤ D < 70 ≤ E. "
            "Ce sont des **règles de calcul transparentes**, pas une prédiction par IA.")
@@ -890,7 +890,7 @@ def construire(d: dict[str, Any]) -> Rapport:
 
     # ------------------------------------------------------------ 7. Rôle de l'IA
     R.titre(1, "Rôle de l’IA")
-    R.para("BatiScore utilise un modèle de langage (Claude, d’Anthropic) **pour deux tâches seulement**, toujours depuis une fonction "
+    R.para("CasaScore utilise un modèle de langage (Claude, d’Anthropic) **pour deux tâches seulement**, toujours depuis une fonction "
            "serverless (la clé n’est jamais envoyée au navigateur) :")
     R.puces([
         "**Vision — scanner de fissures** : à partir d’une photo, l’IA décrit la fissure (orientation, forme, largeur estimée par "
@@ -951,7 +951,7 @@ def construire(d: dict[str, Any]) -> Rapport:
         ["prix_m2", "DVF", "Valeur foncière / surface réelle bâtie", "€/m²"],
         ["section", "DVF", "Section cadastrale (10 premiers caractères de l’identifiant de parcelle)", "texte"],
         ["secheresse", "Géorisques", "Arrêté CatNat de type sécheresse", "booléen"],
-        ["score / lettre", "calculé", "Score BatiScore et lettre", "0-100 / A à E"],
+        ["score / lettre", "calculé", "Score CasaScore et lettre", "0-100 / A à E"],
         ["cluster", "calculé", "Profil d’immeuble (K-means)", f"0 à {max(0, (bat.get('k') or 1) - 1)}"],
     ], [3.8, 2.4, 6.6, 3.8], "Dictionnaire des variables", taille=8.5)
     R.titre(2, "Exemples de requêtes API")
@@ -1006,7 +1006,7 @@ def main() -> None:
         raise SystemExit("Résultats d’analyse absents : lancer d’abord 03_analyses.py")
     R = construire(donnees)
     DOCS.mkdir(parents=True, exist_ok=True)
-    R.doc.core_properties.title = "BatiScore — Datamining et données du projet"
+    R.doc.core_properties.title = "CasaScore — Datamining et données du projet"
     R.doc.core_properties.author = "Équipe FC Impactant"
     R.doc.core_properties.subject = "Rapport de datamining (CRISP-DM)"
     R.doc.core_properties.language = "fr-FR"

@@ -30,7 +30,7 @@ export function useQrCode(texte: string): EtatQr {
         const api = (mod as unknown as { default?: typeof mod }).default
         const toDataURL = typeof mod.toDataURL === 'function' ? mod.toDataURL : api?.toDataURL
         if (!toDataURL) throw new Error('qrcode indisponible')
-        return toDataURL(texte, { errorCorrectionLevel: 'M', margin: 1, width: 640, color: { dark: '#0f172a', light: '#ffffff' } })
+        return toDataURL(texte, { errorCorrectionLevel: 'M', margin: 1, width: 640, color: { dark: '#2E2B28', light: '#ffffff' } })
       })
       .then((image) => {
         if (!annule) setEtat({ pour: texte, image, erreur: false })
@@ -102,7 +102,7 @@ export function Affiche({ texte, qr, url, avecTravaux, signature }: PropsAffiche
             >
               B
             </span>
-            BatiScore
+            CasaScore
           </span>
           <span className="font-semibold uppercase" style={{ fontSize: u(2.4), letterSpacing: '0.14em' }}>
             Le Pacte des locataires
@@ -129,7 +129,7 @@ export function Affiche({ texte, qr, url, avecTravaux, signature }: PropsAffiche
 
         {/* QR code */}
         <div className="flex flex-1 items-center" style={{ gap: u(5), padding: `${u(3.4)} ${u(6)}` }}>
-          <div className="shrink-0 bg-white" style={{ width: u(34), padding: u(1.3), borderRadius: u(2.2), border: `${u(0.55)} solid #0f172a` }}>
+          <div className="shrink-0 bg-white" style={{ width: u(34), padding: u(1.3), borderRadius: u(2.2), border: `${u(0.55)} solid #2E2B28` }}>
             {qr.image ? (
               <img src={qr.image} alt="QR code : ouvrir l’espace locataires" className="block aspect-square h-auto w-full" />
             ) : (
@@ -164,7 +164,7 @@ export function Affiche({ texte, qr, url, avecTravaux, signature }: PropsAffiche
             0 € pour les locataires : les travaux des parties communes sont payés par les propriétaires.
           </p>
           <p style={{ marginTop: u(0.6) }}>
-            <span className="break-all font-mono text-slate-700">{url}</span> · Températures estimées par BatiScore · Affiche proposée par {signature}
+            <span className="break-all font-mono text-slate-700">{url}</span> · Températures estimées par CasaScore · Affiche proposée par {signature}
           </p>
         </div>
       </div>

@@ -189,9 +189,9 @@ export default function RechercheAdresse({ className }: { className?: string }) 
         </div>
         <button
           type="submit"
-          className="inline-flex h-14 shrink-0 items-center justify-center gap-2 text-balance rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 text-center text-base font-bold leading-tight text-slate-950 shadow-lg sm:px-5 shadow-orange-500/30 transition hover:from-amber-300 hover:to-orange-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-600 focus-visible:ring-offset-2 active:scale-[0.99]"
+          className="inline-flex h-14 shrink-0 items-center justify-center gap-2 text-balance rounded-xl bg-bordeaux px-4 text-center text-base font-bold leading-tight text-white shadow-lg sm:px-5 shadow-bordeaux/30 transition hover:bg-bordeaux-fonce focus:outline-none focus-visible:ring-2 focus-visible:ring-bordeaux focus-visible:ring-offset-2 active:scale-[0.99]"
         >
-          Obtenir mon BatiScore en 30 secondes
+          Obtenir mon CasaScore en 30 secondes
           <ArrowRight size={19} aria-hidden />
         </button>
       </div>

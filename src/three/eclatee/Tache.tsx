@@ -116,7 +116,7 @@ export function Tache({ zone, placement, compact, onOuvrir }: PropsTache) {
           >
             <span className="relative grid h-5 w-5 shrink-0 place-items-center">
               {forte && <span className="absolute inset-0 animate-onde rounded-full" style={{ background: `${PLAN.coeur}99` }} aria-hidden />}
-              <span className="relative grid h-5 w-5 place-items-center rounded-full border-[1.5px] border-white bg-[#163c43]/80 transition group-hover:scale-110" aria-hidden>
+              <span className="relative grid h-5 w-5 place-items-center rounded-full border-[1.5px] border-white bg-[#192E4D]/80 transition group-hover:scale-110" aria-hidden>
                 <span className="h-[6px] w-[6px] rounded-full" style={{ background: corrige ? PLAN.vertTravaux : '#fff' }} />
               </span>
             </span>
@@ -124,7 +124,7 @@ export function Tache({ zone, placement, compact, onOuvrir }: PropsTache) {
               className={`block w-max text-balance rounded-md px-1.5 py-0.5 font-semibold leading-tight text-white shadow-sm ring-1 ring-white/10 transition group-hover:ring-white/40 ${
                 compact ? 'max-w-[118px] text-[10px]' : 'max-w-[210px] text-[12px]'
               }`}
-              style={{ background: 'rgba(9, 30, 35, 0.72)', textAlign: cote === 1 ? 'left' : 'right' }}
+              style={{ background: 'rgba(12, 24, 42, 0.72)', textAlign: cote === 1 ? 'left' : 'right' }}
             >
               {zone.titre}
               {corrige && <span className="block text-[10px] font-semibold text-[#7CFC9A]">corrigé par les travaux</span>}

@@ -41,7 +41,7 @@ export default function OngletsScenario({
                   ? 'bg-white shadow-carte ring-2'
                   : 'bg-white/70 ring-1 ring-slate-200 hover:bg-white hover:ring-slate-300',
             )}
-            style={!sombre && actif ? { boxShadow: `0 0 0 2px ${s.couleur}, 0 4px 16px rgba(15,23,42,.08)`, background: `${s.couleur}12` } : undefined}
+            style={!sombre && actif ? { boxShadow: `0 0 0 2px ${s.couleur}, 0 4px 16px rgba(46, 43, 40,.08)`, background: `${s.couleur}12` } : undefined}
           >
             <span
               className={cx(

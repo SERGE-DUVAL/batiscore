@@ -18,7 +18,7 @@ const JAUGES: Array<{ cle: keyof Risques; scenario: Scenario; libelle: string; i
 
 /** Couleur de texte lisible (contraste AA sur fond blanc) pour le niveau d'un risque, mêmes seuils que les jauges. */
 export function couleurTexteRisque(v: number): string {
-  return v < 30 ? '#15803d' : v < 55 ? '#a16207' : v < 75 ? '#c2410c' : '#b91c1c'
+  return v < 30 ? '#2F6B47' : v < 55 ? '#8B631C' : v < 75 ? '#A8561F' : '#963126'
 }
 
 /** Pourquoi ce risque, en une phrase simple, d'après les caractéristiques de l'immeuble. */

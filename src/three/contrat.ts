@@ -93,7 +93,26 @@ export interface PropsScene3D {
   onCanvas?: (canvas: HTMLCanvasElement) => void
   /** Classe CSS du conteneur (hauteur : 70 vh sur ordinateur, 60 vh sur mobile par défaut). */
   className?: string
+  /**
+   * Année civile continue, de 2025 à 2050 (barre des années « comme un volume »). Si elle est fournie, elle
+   * remplace `annee` pour l'intensité des effets, les couleurs des logements et les zones : valeurs interpolées
+   * entre les horizons du moteur (voir valeurLotAnnee, zonesTurbulenceAnnee, etatImmeuble).
+   */
+  anneeContinue?: number
+  /**
+   * Rendu de la vue réaliste :
+   * - 'normal' : l'immeuble tel qu'on le voit dans la rue, propre et bien peint, sans effet climatique ni point
+   *   de faille (écran d'arrivée du jumeau) ;
+   * - 'etat' : « Voir l'état de l'immeuble » : ses vraies couleurs, avec l'usure de l'année choisie (fissures,
+   *   peinture qui s'écaille, humidité, toit abîmé, colonne rouillée…) d'après etatImmeuble() ;
+   * - 'scenario' (par défaut) : effets du scénario climatique (canicule, grand froid…) et points de faille.
+   */
+  rendu?: RenduRealiste
+  /** Clic sur l'immeuble (hors logement, point de faille ou commande) : sert à passer à la vue technique. */
+  onClicImmeuble?: () => void
 }
+
+export type RenduRealiste = 'normal' | 'etat' | 'scenario'
 
 export interface PropsVueEclatee extends PropsScene3D {
   /** Écartement des couches, de 0 (assemblé) à 1 (éclaté) : animé en 1,2 s avec easing. */
@@ -362,9 +381,11 @@ export const PLAN = {
   fondHaut: '#1f4a52',
   fondBas: '#2b5c61',
   menthe: '#5fd3b5',
-  rose: '#ff6fb5',
-  coeur: '#ff4fa3',
-  roseClair: '#ffb3d6',
+  /** Arêtes « en faute » : rose-rouge fluo (demande : problèmes plus visibles que sur la référence). */
+  rose: '#ff3d7f',
+  /** Cœur des zones de turbulence : rouge fluo. */
+  coeur: '#ff1f5a',
+  roseClair: '#ff7fa6',
   halo: '#3fbfa3',
   opaciteFaces: 0.06,
   vertTravaux: '#7CFC9A',
@@ -723,4 +744,149 @@ export function resumeFiche(f: FicheFaille): string {
   const cout = f.coutSiArrive !== null ? `Si ça arrive : ${eur(f.coutSiArrive)}` : ''
   const sol = f.prixSolution !== null ? `La solution : ${eur(f.prixSolution)}` : `La solution : ${f.solution}`
   return [cout, sol].filter(Boolean).join(' — ')
+}
+
+// ---------------------------------------------------------------------------
+// Barre des années (curseur continu 2025 → 2050) et « Voir l'état de l'immeuble »
+// ---------------------------------------------------------------------------
+
+export const ANNEE_MIN = 2025
+export const ANNEE_MAX = 2050
+
+/** Encadre une année civile entre deux horizons du moteur (2025, 2030, 2050) ; t ∈ [0, 1] entre les deux. */
+export function encadrerAnnee(anneeCivile: number): { avant: Annee; apres: Annee; t: number } {
+  const v = Math.min(ANNEE_MAX, Math.max(ANNEE_MIN, anneeCivile))
+  if (v <= 2030) return { avant: 2025, apres: 2030, t: (v - 2025) / 5 }
+  return { avant: 2030, apres: 2050, t: (v - 2030) / 20 }
+}
+
+/** Horizon du moteur le plus proche d'une année civile (textes des fiches, panneau du logement). */
+export function anneeProche(anneeCivile: number): Annee {
+  return anneeCivile < 2027.5 ? 2025 : anneeCivile < 2040 ? 2030 : 2050
+}
+
+function melange(x: number, y: number, t: number): number {
+  return x + (y - x) * t
+}
+
+function borne01(x: number): number {
+  return Math.max(0, Math.min(1, x))
+}
+
+/** Valeur et couleur d'un logement pour une année civile (interpolées entre les deux horizons encadrants). */
+export function valeurLotAnnee(
+  b: Immeuble,
+  lot: Lot,
+  scenario: Scenario,
+  anneeCivile: number,
+  travaux: SolutionId[] | undefined,
+): ValeurLot {
+  const { avant, apres, t } = encadrerAnnee(anneeCivile)
+  const va = valeurLot(b, lot, scenario, avant, travaux)
+  const vb = valeurLot(b, lot, scenario, apres, travaux)
+  const v = melange(va.valeur, vb.valeur, t)
+  const texte = scenario === 'canicule' ? degres(v) : scenario === 'froid' ? `${degres(v)} ressentis` : `risque ${Math.round(v)}/100`
+  return { valeur: v, etiquette: `${lot.numero} · ${texte}`, couleur: degrade(LEGENDES[scenario].arrets, v) }
+}
+
+/**
+ * Zones de turbulence pour une année civile : l'intensité de chaque zone est interpolée entre les deux horizons
+ * encadrants (les taches grossissent au fil de la barre des années) ; les textes sont ceux de l'horizon le plus proche.
+ */
+export function zonesTurbulenceAnnee(
+  b: Immeuble,
+  lots: Lot[],
+  scenario: Scenario,
+  anneeCivile: number,
+  travaux: SolutionId[] | undefined,
+  apresTravaux: boolean,
+  mesures: MesureFissure[] = [],
+): ZoneTurbulence[] {
+  const { avant, apres, t } = encadrerAnnee(anneeCivile)
+  const za = zonesTurbulence(b, lots, scenario, avant, travaux, apresTravaux, mesures)
+  const zb = zonesTurbulence(b, lots, scenario, apres, travaux, apresTravaux, mesures)
+  const ia = new Map(za.map((z) => [z.id, z.intensite]))
+  const ib = new Map(zb.map((z) => [z.id, z.intensite]))
+  const reference = anneeProche(anneeCivile) === apres ? zb : za
+  const autre = reference === zb ? za : zb
+  const ids = new Set(reference.map((z) => z.id))
+  return [...reference, ...autre.filter((z) => !ids.has(z.id))].map((z) => ({
+    ...z,
+    intensite: borne01(melange(ia.get(z.id) ?? 0, ib.get(z.id) ?? 0, t)),
+  }))
+}
+
+/**
+ * Usure visible de l'immeuble (« Voir l'état de l'immeuble ») : chaque niveau va de 0 (rien de visible) à 1 (très abîmé).
+ * Tirée des scores de risque du moteur (§ 5.2) à l'année choisie, de l'âge du bâtiment et des travaux réalisés :
+ * une illustration pédagogique, pas un diagnostic de structure.
+ */
+export interface EtatImmeuble {
+  /** Fissures en escalier aux angles de façade et au-dessus des fenêtres (sol argileux × sécheresse). */
+  fissuresFacade: number
+  /** Sol craquelé autour de l'immeuble (retrait des argiles). */
+  fissuresSol: number
+  /** Peinture et enduit qui s'écaillent (soleil sur la façade sud, vieillissement). */
+  peintureEcaillee: number
+  /** Traces d'humidité, salpêtre et mousses en pied de façade et sous les descentes d'eau (pluies, orages). */
+  humidite: number
+  /** Toit-terrasse abîmé : bitume qui cloque et se craquelle, flaques. */
+  toitAbime: number
+  /** Colonne d'eau rouillée (givrée par grand froid). */
+  colonneAbimee: number
+  /** Coulures noires sous l'acrotère et sous les appuis de fenêtres. */
+  salissures: number
+}
+
+export type IdUsure = keyof EtatImmeuble
+
+export function etatImmeuble(b: Immeuble, anneeCivile: number, travaux: SolutionId[] | undefined, apresTravaux: boolean): EtatImmeuble {
+  const tv = apresTravaux ? travaux : undefined
+  const fait = (id: SolutionId) => !!tv && tv.includes(id)
+  const { avant, apres, t } = encadrerAnnee(anneeCivile)
+  const ra = risques(b, avant, tv)
+  const rb = risques(b, apres, tv)
+  const chaleur = melange(ra.chaleur, rb.chaleur, t) / 100
+  const secheresse = melange(ra.secheresse, rb.secheresse, t) / 100
+  const orage = melange(ra.orage, rb.orage, t) / 100
+  const progression = borne01((anneeCivile - ANNEE_MIN) / (ANNEE_MAX - ANNEE_MIN))
+  // Vieillissement : rien de visible avant 15 ans, usure maximale vers 75 ans.
+  const vieux = borne01((anneeCivile - b.annee - 15) / 60)
+  const e: EtatImmeuble = {
+    fissuresFacade: borne01(1.5 * (secheresse - 0.3) + (b.fissuresExistantes ? 0.15 : 0)),
+    fissuresSol: borne01(1.6 * (secheresse - 0.35)),
+    peintureEcaillee: borne01(0.55 * chaleur + 0.35 * vieux + 0.2 * progression - 0.2),
+    humidite: borne01(1.3 * (orage - 0.35) + 0.25 * vieux),
+    toitAbime: borne01((b.toit.bitume ? 0.35 : 0.1) + 0.5 * chaleur * (b.toit.bitume ? 1 : 0.4) + 0.3 * progression - 0.25),
+    colonneAbimee: b.colonnesCalorifugees ? 0.1 : borne01(0.35 + 0.4 * vieux + 0.25 * progression),
+    salissures: borne01(0.15 + 0.4 * vieux + 0.3 * orage + 0.1 * progression - 0.1),
+  }
+  // Ce que les travaux remettent à neuf (mode « Après travaux »).
+  if (fait('c1') || fait('c2')) {
+    e.toitAbime = 0.03
+    e.salissures *= 0.5
+  }
+  if (fait('c3')) e.peintureEcaillee *= 0.15
+  if (fait('c5')) e.colonneAbimee = 0.03
+  if (fait('c6')) e.humidite *= 0.4
+  return e
+}
+
+/** Libellés des usures, pour le panneau « État de l'immeuble ». */
+export const LIBELLES_USURE: Record<IdUsure, string> = {
+  fissuresFacade: 'Fissures en escalier dans les angles de façade',
+  fissuresSol: 'Sol craquelé autour de l’immeuble',
+  peintureEcaillee: 'Peinture et enduit qui s’écaillent',
+  humidite: 'Traces d’humidité en pied de façade',
+  toitAbime: 'Toit-terrasse : bitume qui cloque et se fissure',
+  colonneAbimee: 'Colonne d’eau rouillée',
+  salissures: 'Coulures noires sous l’acrotère',
+}
+
+/** Usures visibles (niveau ≥ 0,15), de la plus grave à la plus légère, avec un niveau en clair. */
+export function constatsEtat(e: EtatImmeuble): Array<{ id: IdUsure; libelle: string; niveau: number; gravite: 'légère' | 'marquée' | 'grave' }> {
+  return (Object.keys(LIBELLES_USURE) as IdUsure[])
+    .map((id) => ({ id, libelle: LIBELLES_USURE[id], niveau: e[id], gravite: e[id] >= 0.66 ? ('grave' as const) : e[id] >= 0.38 ? ('marquée' as const) : ('légère' as const) }))
+    .filter((c) => c.niveau >= 0.15)
+    .sort((x, y) => y.niveau - x.niveau)
 }

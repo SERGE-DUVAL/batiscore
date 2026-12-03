@@ -21,8 +21,8 @@ export default {
           fond: '#1f4a52',
           fond2: '#2b5c61',
           menthe: '#5fd3b5',
-          rose: '#ff6fb5',
-          coeur: '#ff4fa3',
+          rose: '#ff3d7f',
+          coeur: '#ff1f5a',
           halo: '#3fbfa3',
         },
         glacier: {

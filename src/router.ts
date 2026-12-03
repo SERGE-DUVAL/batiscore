@@ -9,6 +9,8 @@ export type Route =
   | 'chargement'
   | 'diagnostic'
   | 'jumeau'
+  /** Route de travail (non listée dans le stepper) : nouvelle version interactive du jumeau, en construction. */
+  | 'jumeau-interactif'
   | 'plan'
   | 'convaincre'
   | 'locataires'
@@ -26,6 +28,7 @@ export const ROUTES: Route[] = [
   'chargement',
   'diagnostic',
   'jumeau',
+  'jumeau-interactif',
   'plan',
   'convaincre',
   'locataires',
